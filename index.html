@@ -73,9 +73,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Külső könyvtárak (QRCode.js, PeerJS, Canvas Confetti) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Külső könyvtárak -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <style>
@@ -188,7 +186,7 @@
             Karácsonyi Buli Vetélkedő
           </h1>
           <p id="headerSubtitle" class="text-[11px] text-emerald-300/75 font-medium hidden sm:block">
-            TV + Telefonos QR-kódos Buli &amp; 1 Eszközös Mód
+            TV-s játékvezetői mód
           </p>
         </div>
       </div>
@@ -214,20 +212,35 @@
     <section id="viewHome" class="space-y-6 animate-pop">
       <div class="text-center max-w-2xl mx-auto space-y-2">
         <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
-          <span>📺 TV / Laptop Kivetítő</span>
-          <span>•</span>
-          <span>📱 Telefonos QR-belépés</span>
+        📺 TV-s játékvezető mód
         </span>
         <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">
           Csapassuk!
         </h2>
         <p class="text-sm sm:text-base text-slate-300">
-          Akinek nincs net a telefojan annak osztok de O mosogat
+          Tedd ki a TV-re, add meg a játékosokat, és vezesd te a bulit!
         </p>
       </div>
 
+      <div id="resumeGamePanel" class="hidden glass-card rounded-2xl p-4 border-amber-400/40 gold-glow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-extrabold text-white">Van egy félbehagyott játék</p>
+            <p id="resumeGameHint" class="text-xs text-slate-300 mt-1">Folytasd ott, ahol abbahagytad.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="resumeGameBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+              ▶️ Folytatás
+            </button>
+            <button id="discardGameBtn" type="button" class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 border border-red-500/30 text-xs font-bold text-red-200 transition">
+              Új játék
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Két fő kártya: TV Host vs Telefonos csatlakozás -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div id="networkSetupGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5" style="display: none;">
         <!-- A) Szoba indítása (TV / Laptop) -->
         <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-amber-400/40 gold-glow">
           <div class="space-y-4">
@@ -304,22 +317,22 @@
         </div>
       </div>
 
-      <!-- C) 1 Eszközös Mód (Pass & Play) -->
+      <!-- TV-s játékvezetői mód -->
       <div class="glass-card rounded-3xl p-5 border-slate-700/70">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <span class="text-2xl">🎲</span>
+            <span class="text-2xl">🎤</span>
             <div>
-              <h4 class="font-display font-bold text-base text-white">1 Eszközös mód (Pass &amp; Play – azonnali teszt és körbeadás)</h4>
-              <p class="text-xs text-slate-300">Internet és külön telefonok nélkül, egyetlen képernyőn körbeadva (2–10 játékos).</p>
+            <h4 class="font-display font-bold text-base text-white">TV-s játékvezetői mód</h4>
+            <p class="text-xs text-slate-300">Nincs QR-kód és telefonos belépés. A játékosok együtt válaszolnak, te vezetsz a TV-ről.</p>
             </div>
           </div>
           <button id="togglePassPlayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 border border-amber-500/35 text-xs font-extrabold text-amber-300 transition whitespace-nowrap">
-            Játékosok beállítása ▾
+            Játékosok listája ▾
           </button>
         </div>
 
-        <div id="passPlaySetupPanel" class="hidden mt-4 pt-4 border-t border-slate-700/60 space-y-3 animate-pop">
+        <div id="passPlaySetupPanel" class="mt-4 pt-4 border-t border-slate-700/60 space-y-3 animate-pop">
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="ppPlayerNameInput" type="text" maxlength="16" placeholder="Új játékos neve..."
               class="flex-1 px-3.5 py-2.5 rounded-xl bg-pine-800 border border-emerald-500/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
@@ -328,12 +341,12 @@
                 + Hozzáad
               </button>
               <button id="ppStartLobbyBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
-                Indítás 1 eszközön →
+                Játék indítása a TV-n →
               </button>
             </div>
           </div>
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>Résztvevők (min. 2, max. 10 fő):</span>
+            <span>Játékosok (2–10 fő):</span>
             <span id="ppCountLabel" class="font-bold text-amber-300">3 fő</span>
           </div>
           <div id="ppPlayersChips" class="flex flex-wrap gap-2"></div>
@@ -429,7 +442,7 @@
           <!-- Vendéglista -->
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-display font-bold text-base text-white">🎉 Csatlakozott játékosok</h3>
+              <h3 id="lobbyPlayersTitle" class="font-display font-bold text-base text-white">🎉 Csatlakozott játékosok</h3>
               <span id="lobbyPlayerCountPill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">0 fő</span>
             </div>
             <div id="lobbyPlayersContainer" class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
@@ -451,7 +464,7 @@
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[11px] font-extrabold uppercase">1. Játékmód</span>
                   <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">👑 Ki a legvalószínűbb, hogy...?</h3>
                   <p class="text-xs text-slate-300 mt-1">
-                    Felmegy egy merész vagy vicces állítás, mindenki rászavaz valakire, a végén pedig ünnepélyes Díjátadón osztunk címeket!
+                    Olvasd fel az állítást, a társaság szavaz, te pedig a nevekre kattintva rögzíted a voksokat.
                   </p>
                 </div>
                 <span class="text-3xl">🏆</span>
@@ -502,7 +515,7 @@
                   <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase">2. Játékmód</span>
                   <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">🕵️ Két igazság, egy hazugság</h3>
                   <p class="text-xs text-slate-300 mt-1">
-                    Mindenki beír magáról 2 igaz állítást és 1 kamut. Az app megkeveri, a többiek pedig tippelnek, melyik a hazugság!
+                    A játékos szóban mond három állítást, te beírod és megjelölöd a hazugságot; a többiek együtt tippelnek.
                   </p>
                 </div>
                 <span class="text-3xl">🎭</span>
@@ -522,7 +535,7 @@
                   <span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[11px] font-extrabold uppercase">3. Játékmód</span>
                   <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">🧠 Kvíz a társaságról</h3>
                   <p class="text-xs text-slate-300 mt-1">
-                    Készíts kérdéseket az összegyűjtött infókból, a többiek pedig válasszák ki a helyes választ!
+                    Olvasd fel a kérdést, a játékosok szóban válaszolnak, te rögzíted a választ a TV-n.
                   </p>
                 </div>
                 <span class="text-3xl">✨</span>
@@ -600,8 +613,8 @@
       <!-- Szavazó felület -->
       <div id="mltVotingBox" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div id="mltPassPlayBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-center">
-          <p class="text-xs text-amber-200 font-semibold">Add át a telefont neki:</p>
-          <p id="mltPassPlayVoterName" class="font-display text-xl font-black text-white mt-0.5">🎅 Anna szavaz</p>
+          <p class="text-xs text-amber-200 font-semibold">Olvasd fel az állítást, majd rögzítsd a szavazatokat:</p>
+          <p id="mltPassPlayVoterName" class="font-display text-xl font-black text-white mt-0.5">Kattints egy névre minden szavazatnál</p>
         </div>
 
         <div id="mltCandidatesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -658,23 +671,23 @@
       <!-- Fázis 1: Állítások beküldése -->
       <div id="ttlSetupPhase" class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
         <div class="text-center space-y-1">
-          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">1. Fázis: Állítások írása</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">1. Fázis: Állítások rögzítése</span>
           <h2 class="font-display text-2xl sm:text-3xl font-black text-white">Két igazság, egy hazugság</h2>
-          <p class="text-xs sm:text-sm text-slate-300">Írj be 2 igaz állítást magadról és 1 hihető kamut, majd jelöld meg, melyik a hazugság!</p>
+          <p class="text-xs sm:text-sm text-slate-300">Kérj meg egy játékost, hogy mondjon két igaz állítást és egy hazugságot. Te rögzítsd őket, majd a társaság tippel.</p>
         </div>
 
         <!-- Házigazda státusz tábla: Kész vs Még írja -->
         <div class="bg-pine-950/75 p-4 rounded-2xl border border-slate-700/70 space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-300">Beküldési állapot:</span>
+            <span class="font-bold text-slate-300">Rögzített játékosok:</span>
             <span id="ttlReadyCountLabel" class="font-extrabold text-amber-300">0 / 0 kész</span>
           </div>
           <div id="ttlPlayersStatusRow" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Pass & Play fejléc -->
+        <!-- Játékvezetői állapotsor -->
         <div id="ttlPassPlayWriterBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-center">
-          <p class="text-xs text-amber-200 font-semibold">Titkos írás – csak ő nézze a képernyőt:</p>
+          <p class="text-xs text-amber-200 font-semibold">Kérd meg a soron következő játékost, majd rögzítsd az állításait:</p>
           <p id="ttlPassPlayWriterName" class="font-display text-xl font-black text-white mt-0.5">🎅 Anna következik</p>
         </div>
 
@@ -717,14 +730,14 @@
           </div>
 
           <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-black text-base shadow-lg transition active:scale-[0.98]">
-            ✅ Állítások beküldése
+            ✅ Állítások rögzítése
           </button>
         </form>
 
         <div id="ttlSubmittedWaitBox" class="hidden text-center py-6 space-y-2">
           <div class="text-4xl">🔒</div>
-          <p class="font-display font-bold text-lg text-emerald-300">Beküldve! Az app megkeverte az állításaidat.</p>
-          <p class="text-xs text-slate-300">Várjuk a többieket...</p>
+          <p class="font-display font-bold text-lg text-emerald-300">Rögzítve! Az állításokat megkevertük.</p>
+          <p class="text-xs text-slate-300">Jöhet a következő játékos.</p>
         </div>
 
         <div id="ttlHostForceStartWrap" class="hidden pt-2 text-center">
@@ -742,10 +755,10 @@
           <h2 class="font-display text-2xl sm:text-3xl font-black text-white">
             <span id="ttlSubjectName" class="text-amber-300">Anna</span> állításai
           </h2>
-          <p class="text-xs sm:text-sm text-slate-300">Melyik a HAZUGSÁG? Tippelj, és szerezz +100 pontot!</p>
+          <p class="text-xs sm:text-sm text-slate-300">A társaság mondja be a tippjét; a játékvezető kattintással rögzíti.</p>
         </div>
 
-        <!-- Pass & Play tippelő jelző -->
+        <!-- Soron következő tippelő -->
         <div id="ttlPassPlayGuesserBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-center">
           <p class="text-xs text-amber-200 font-semibold">Most ő tippel:</p>
           <p id="ttlPassPlayGuesserName" class="font-display text-xl font-black text-white">🦌 Bence</p>
@@ -799,7 +812,7 @@
 
       <div id="quizAnswerBox" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div id="quizPassPlayBanner" class="hidden p-3.5 rounded-2xl bg-sky-500/20 border border-sky-400/45 text-center">
-          <p class="text-xs text-sky-200 font-semibold">Add át a telefont neki:</p>
+          <p class="text-xs text-sky-200 font-semibold">A játékvezető rögzíti a szóbeli választ:</p>
           <p id="quizPassPlayPlayerName" class="font-display text-xl font-black text-white mt-0.5"></p>
         </div>
         <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -882,42 +895,41 @@
 
     // 36 kreatív, vicces magyar kérdés
     const BUILTIN_PROMPTS = [
-      { text: '...elalszik a saját születésnapján', category: 'chaos' },
-      { text: '...véletlenül egy hűtőbe zárja magát', category: 'chaos' },
-      { text: '...még január végén is karácsonyi zenét hallgat', category: 'holiday' },
-      { text: '...a buli végére mindenkinek új becenevet ad', category: 'party' },
-      { text: '...túlélne egy zombiapokalipszist pusztán szigszalaggal és kávéval', category: 'survivor' },
-      { text: '...véletlenül a főnöknek küldi el a bulis mémeket', category: 'chaos' },
-      { text: '...elsőként kezd el táncolni, még mielőtt elindulna a zene', category: 'party' },
-      { text: '...egy lakatlan szigeten is találna ingyen Wi-Fi-t', category: 'survivor' },
-      { text: '...elfelejti, hogy karácsony van, és ajándék nélkül állít be', category: 'chaos' },
-      { text: '...egyedül megeszi az egész tepsi bejglit, majd ártatlanul néz', category: 'holiday' },
-      { text: '...ismeretlenekkel is 5 perc alatt úgy beszélget, mintha gyerekkori haverok lennének', category: 'party' },
-      { text: '...1%-os telefonaksival is kihúzza még 4 órán keresztül', category: 'survivor' },
-      { text: '...ajándékcsomagolás közben saját magát is leragasztja celluxszal', category: 'holiday' },
-      { text: '...véletlenül elindít egy élő videót a zsebében', category: 'chaos' },
-      { text: '...még a nagyi-féle töltött káposztából is kér egy harmadik repetát', category: 'holiday' },
-      { text: '...egy IKEA-áruházban is eltéved térképpel a kezében', category: 'chaos' },
-      { text: '...két szál gyufából és egy rágóból is tábortüzet rakna a hóban', category: 'survivor' },
-      { text: '...a buli végén még a DJ-nek is ad pár zenei tanácsot', category: 'party' },
-      { text: '...véletlenül két különböző cipőben indul el otthonról', category: 'chaos' },
-      { text: '...bármilyen kínos csendet megtör egy teljesen random ténnyel', category: 'party' },
-      { text: '...ingyen kajáért képes lenne betévedni egy idegen esküvőre is', category: 'survivor' },
-      { text: '...30 ébresztőt állít be reggelre, mégis elalszik', category: 'chaos' },
-      { text: '...lealkudná a karácsonyfa árát még december 24-én délután is', category: 'holiday' },
-      { text: '...véletlenül lájkol egy 6 évvel ezelőtti fotót valaki profilján', category: 'chaos' },
-      { text: '...mindig nála van sebtapasz, powerbank és rágó egyszerre', category: 'survivor' },
-      { text: '...szilveszterkor már este 10-kor boldog új évet kíván mindenkinek', category: 'party' },
-      { text: '...kizárja magát a lakásból papucsban, miközben kiviszi a szemetet', category: 'chaos' },
-      { text: '...véletlenül a kutyának vagy macskának szánt ajándékot bontja ki elsőként', category: 'holiday' },
-      { text: '...egyetlen bőröndbe bepakolja egy háromhetes expedíció teljes felszerelését', category: 'survivor' },
-      { text: '...a társaságból elsőként kezd el karácsonyi dalokat énekelni teli torokból', category: 'holiday' },
-      { text: '...az összes társasjáték szabályát újraértelmezi a saját javára', category: 'party' },
-      { text: '...még a legunalmasabb céges meetingből is stand-up estet csinál', category: 'party' },
-      { text: '...egy horrorfilmben ő lenne az első, aki lemegy a pincébe megnézni, mi volt az a zaj', category: 'chaos' },
-      { text: '...híres lesz egy véletlen háttérben elkapott tévés interjúban', category: 'party' },
-      { text: '...még a Mikulásnak is kikészít egy pohár forralt bort a tej mellé', category: 'holiday' },
-      { text: '...bármilyen zárat kinyit egy hajcsattal és némi türelemmel', category: 'survivor' }
+      { text: '...azt írja, hogy „mindjárt ott vagyok”, miközben még a zuhany alatt áll', category: 'chaos' },
+      { text: '...elcsen a hotelszobából egy papucsot és egy törölközőt', category: 'chaos' },
+      { text: '...másfél órával a kezdés után megkérdezi, hogy „ez mikor kezdődik?”', category: 'chaos' },
+      { text: '...előbb a kutyát köszönti, és csak utána az embereket', category: 'chaos' },
+      { text: '...eltéved egy IKEA-ban, pedig térkép van a kezében', category: 'chaos' },
+      { text: '...beállít 30 ébresztőt, és mégis elalszik', category: 'chaos' },
+      { text: '...két különböző cipőben indul el otthonról', category: 'chaos' },
+      { text: '...a főnökének küldi el a bulis mémet', category: 'chaos' },
+      { text: '...vacsora közben is azonnal megnézi a telefonját, ha értesítés jön', category: 'chaos' },
+      { text: '...horrorfilmben elsőként lemegy a pincébe, hogy megnézze a zajt', category: 'chaos' },
+      { text: '...három nap múlva válaszol egy üzenetre, mintha mi sem történt volna', category: 'chaos' },
+      { text: '...feltölt 47 képet ugyanarról a vacsoráról', category: 'party' },
+      { text: '...a saját viccén nevet a legtovább', category: 'party' },
+      { text: '...hangosan beszél a vonaton, mintha mindenki a haverja lenne', category: 'party' },
+      { text: '...hajnalig marad a „még egy utolsó italnál”', category: 'party' },
+      { text: '...elsőként táncolni kezd, még mielőtt elindulna a zene', category: 'party' },
+      { text: '...zenei tanácsot ad a DJ-nek', category: 'party' },
+      { text: '...egy teljesen random ténnyel töri meg a kínos csendet', category: 'party' },
+      { text: '...a saját javára írja át a társasjáték szabályait', category: 'party' },
+      { text: '...a legunalmasabb meetingből is stand-up estet csinál', category: 'party' },
+      { text: '...karaokén énekel, és nem adja át a mikrofont', category: 'party' },
+      { text: '...ugyanazt a történetet harmadszor is elmeséli', category: 'party' },
+      { text: '...ismeretlenekkel úgy beszélget, mintha gyerekkori haverok lennének', category: 'party' },
+      { text: '...azt mondja, hogy „utoljára iszom”, aztán kér még egyet', category: 'party' },
+      { text: '...azt mondja, hogy „tíz perc és megyek”, és fél óra múlva még mindig ott van', category: 'party' },
+      { text: '...túlélne egy zombiapokalipszist szigszalaggal és kávéval', category: 'survivor' },
+      { text: '...ingyen wifit találna egy lakatlan szigeten', category: 'survivor' },
+      { text: '...1%-os telefonaksival is kihúzza még 4 órán át', category: 'survivor' },
+      { text: '...mindig nála van sebtapasz, powerbank és rágó', category: 'survivor' },
+      { text: '...egy hajcsattal bármilyen zárat kinyit', category: 'survivor' },
+      { text: '...ingyen kajáért elmenne egy idegen esküvőre', category: 'survivor' },
+      { text: '...kicsomagolás előtt végigolvassa a teljes használati utasítást', category: 'survivor' },
+      { text: '...öt bőröndöt visz egy hétvégi útra', category: 'survivor' },
+      { text: '...megnyer egy valóságshow-t, mert mindenki szimpatizál vele', category: 'party' },
+      { text: '...azt mondja egy nagy bejelentés előtt, hogy „ezt még ne mondjátok el senkinek”, és fél óra múlva már mindenki tudja', category: 'party' }
     ];
 
     // =========================================================================
@@ -1027,6 +1039,7 @@
     const DEFAULT_QUIZ = [{"text": "Ki szeret meztelenkedni a legjobban, ha úgy hozza a helyzet?", "options": ["Makec", "Babyke", "Jaksi", "Tamás"], "correctIndex": 2}, {"text": "Ki szeret a legjobban videókat készíteni?", "options": ["Babyke", "Makec", "Tamás", "Katika"], "correctIndex": 1}, {"text": "Milyen extra rövid italt ivott Tamás Olaszországban?", "options": ["Pálinkát", "Krakent", "Gin tonicot"], "correctIndex": 1}, {"text": "Hova vitte be egyszer Babyke Jaksit Jaksi autójával az éjszaka közepén tévedésből?", "options": ["Ferihegyi reptérre", "Lovak közé", "Lőtérre"], "correctIndex": 0}, {"text": "Honnan származik Katika?", "options": ["Újpest", "Kőbánya", "Zugló"], "correctIndex": 1}, {"text": "Mit szeret Mak csinálni az emberekkel egy buli alkalmával?", "options": ["Pogózni", "Táncolni", "Hülye ruhákba öltöztetni"], "correctIndex": 2}, {"text": "Melyik országból indult el a karácsonyfa-állítás hagyománya?", "options": ["Németország", "Svédország", "USA", "Franciaország"], "correctIndex": 0}, {"text": "Hány rénszarvas húzza a Mikulás szánját Rudolf nélkül, a klasszikus dal szerint?", "options": ["6", "8", "9", "12"], "correctIndex": 1}, {"text": "Melyik a hagyományos magyar karácsonyi sütemény, amit dióval vagy mákkal töltenek?", "options": ["Bejgli", "Linzer", "Rétes", "Pozsonyi kifli"], "correctIndex": 0}, {"text": "Melyik nyelven született a Csendes éj (Stille Nacht) című dal?", "options": ["Németül", "Angolul", "Franciául", "Latinul"], "correctIndex": 0}, {"text": "A híres dal szerint mi sül a nyílt tűzön?", "options": ["Gesztenye", "Krumpli", "Kolbász", "Alma"], "correctIndex": 0}, {"text": "Mikor van szenteste?", "options": ["December 24.", "December 25.", "December 26.", "December 31."], "correctIndex": 0}];
 
     const QUIZ_QUESTIONS_KEY = 'kbv_quiz_questions';
+    const SESSION_STATE_KEY = 'kbv_saved_session';
 
     function loadSavedQuizQuestions() {
       let savedQuestions;
@@ -1063,10 +1076,48 @@
       }
     }
 
+    function saveAppSnapshot() {
+      try {
+        localStorage.setItem(SESSION_STATE_KEY, JSON.stringify({
+          mode: app.mode,
+          roomCode: app.roomCode,
+          myId: app.myId,
+          playerName: app.playerName,
+          selectedAvatar: app.selectedAvatar,
+          selectedRounds: app.selectedRounds,
+          customPrompts: app.customPrompts,
+          ppDraftPlayers: app.ppDraftPlayers,
+          ppTurnIndex: app.ppTurnIndex,
+          gameState: app.gameState
+        }));
+      } catch (error) {
+        console.error('A játékállapot mentése nem sikerült:', error);
+      }
+    }
+
+    function clearAppSnapshot() {
+      try {
+        localStorage.removeItem(SESSION_STATE_KEY);
+      } catch (_) {}
+      const panel = document.getElementById('resumeGamePanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function loadAppSnapshot() {
+      try {
+        const saved = localStorage.getItem(SESSION_STATE_KEY);
+        return saved ? JSON.parse(saved) : null;
+      } catch (error) {
+        console.error('A mentett játékállapot betöltése nem sikerült:', error);
+        return null;
+      }
+    }
+
     const app = {
-      mode: 'none', // 'host' | 'client' | 'passplay'
+      mode: 'none', // 'host' | 'client' | 'passplay' | 'master'
       roomCode: '',
       myId: 'p_' + Math.random().toString(36).slice(2, 9),
+      playerName: '',
       selectedAvatar: AVATARS[0],
       selectedRounds: 5,
       customPrompts: [],
@@ -1079,9 +1130,15 @@
 
       // Pass & Play ideiglenes játékoslista
       ppDraftPlayers: [
-        { id: 'pp_1', name: 'Anna', avatar: '🎅', isHost: true },
-        { id: 'pp_2', name: 'Bence', avatar: '🦌', isHost: false },
-        { id: 'pp_3', name: 'Csilla', avatar: '🥂', isHost: false }
+        { id: 'pp_1', name: 'Dani', avatar: '🎅', isHost: true },
+        { id: 'pp_2', name: 'Kati', avatar: '🤶', isHost: false },
+        { id: 'pp_3', name: 'Ingrid', avatar: '🧝', isHost: false },
+        { id: 'pp_4', name: 'Furu', avatar: '🦌', isHost: false },
+        { id: 'pp_5', name: 'Tamâs', avatar: '⛄', isHost: false },
+        { id: 'pp_6', name: 'Zsuzsi', avatar: '🍪', isHost: false },
+        { id: 'pp_7', name: 'Kikó', avatar: '🎄', isHost: false },
+        { id: 'pp_8', name: 'Jaksi', avatar: '🎁', isHost: false },
+        { id: 'pp_9', name: 'Tibó', avatar: '🐧', isHost: false }
       ],
       ppTurnIndex: 0,
 
@@ -1159,7 +1216,7 @@
       }
     }
 
-    function cleanupConnections() {
+    function cleanupConnections(preserveState = false) {
       if (app.hostConn) {
         try { app.hostConn.close(); } catch (_) {}
         app.hostConn = null;
@@ -1172,9 +1229,11 @@
         try { app.peer.destroy(); } catch (_) {}
         app.peer = null;
       }
-      app.mode = 'none';
-      app.gameState = null;
-      app.roomCode = '';
+      if (!preserveState) {
+        app.mode = 'none';
+        app.gameState = null;
+        app.roomCode = '';
+      }
     }
 
     // Állapot szétküldése minden csatlakozott telefonnak (Host)
@@ -1198,10 +1257,15 @@
           }
         });
       }
+      saveAppSnapshot();
       renderApp();
     }
 
-    // Akció küldése (Client -> Host, vagy helyben végrehajtva ha Host / Pass&Play)
+    function isLocalPlayMode() {
+      return app.mode === 'passplay' || app.mode === 'master';
+    }
+
+    // Akció küldése (Client -> Host, vagy helyben végrehajtva helyi játékvezetői módban)
     function dispatchAction(action) {
       if (app.mode === 'client') {
         if (app.hostConn && app.hostConn.open) {
@@ -1209,7 +1273,7 @@
         } else {
           showToast('Megszakadt a kapcsolat a TV-vel. Lépj be újra!');
         }
-      } else if (app.mode === 'host' || app.mode === 'passplay') {
+      } else if (app.mode === 'host' || app.mode === 'passplay' || app.mode === 'master') {
         processHostAction(action);
       }
     }
@@ -1223,7 +1287,7 @@
         return;
       }
 
-      cleanupConnections();
+      cleanupConnections(true);
       const code = generateRoomCode();
       const hostName = document.getElementById('hostNameInput').value.trim() || 'Házigazda';
       const hostPlays = document.getElementById('hostPlaysCheckbox').checked;
@@ -1305,6 +1369,7 @@
       });
 
       renderQrCode(code);
+      saveAppSnapshot();
       renderApp();
     }
 
@@ -1325,9 +1390,10 @@
         return;
       }
 
-      cleanupConnections();
+      cleanupConnections(true);
       app.mode = 'client';
       app.roomCode = code;
+      app.playerName = name;
       showToast(`Csatlakozás a(z) ${code} szobához...`);
 
       const peer = new Peer();
@@ -1353,6 +1419,7 @@
         conn.on('data', (msg) => {
           if (msg && msg.type === 'STATE_SYNC' && msg.state) {
             app.gameState = msg.state;
+            saveAppSnapshot();
             renderApp();
           }
         });
@@ -1376,14 +1443,14 @@
       });
     }
 
-    function startPassPlaySession() {
+    function startGameMasterSession() {
       if (app.ppDraftPlayers.length < 2) {
-        showToast('Legalább 2 játékos kell az 1 eszközös módhoz!');
+        showToast('Adj hozzá legalább 2 játékost a kezdéshez!');
         return;
       }
-      cleanupConnections();
-      app.mode = 'passplay';
-      app.roomCode = 'HELYI';
+      cleanupConnections(true);
+      app.mode = 'master';
+      app.roomCode = 'TV';
       app.gameState = {
         code: 'HELYI',
         screen: 'lobby',
@@ -1393,6 +1460,7 @@
         quiz: null,
         awards: null
       };
+      saveAppSnapshot();
       renderApp();
     }
 
@@ -1493,6 +1561,10 @@
       const gs = app.gameState;
       const mlt = gs.mlt;
       if (!mlt) return;
+      if (app.mode === 'master' && Object.keys(mlt.votes).length < gs.players.length) {
+        showToast('Minden játékos szavazatát rögzítsd a felfedés előtt!');
+        return;
+      }
 
       const q = mlt.questions[mlt.roundIndex];
       const cat = q.category || 'party';
@@ -1603,6 +1675,10 @@
     function beginTtlGuessing() {
       const gs = app.gameState;
       const ttl = gs.ttl;
+      if (app.mode === 'master' && Object.keys(ttl.submissions).length < gs.players.length) {
+        showToast('Minden játékos állításait rögzítsd a tippelés előtt!');
+        return;
+      }
       const turns = [];
 
       gs.players.forEach(p => {
@@ -1638,6 +1714,11 @@
       const ttl = gs.ttl;
       const turn = ttl.turns[ttl.turnIndex];
       if (!turn) return;
+      const eligibleCount = gs.players.filter(player => player.id !== turn.authorId).length;
+      if (app.mode === 'master' && Object.keys(ttl.guesses).length < eligibleCount) {
+        showToast('Minden játékos tippjét rögzítsd a felfedés előtt!');
+        return;
+      }
 
       let fooledThisTurn = 0;
       Object.entries(ttl.guesses).forEach(([guesserId, chosenIdx]) => {
@@ -1738,8 +1819,13 @@
     }
 
     function revealQuizQuestion() {
-      const quiz = app.gameState?.quiz;
+      const gs = app.gameState;
+      const quiz = gs?.quiz;
       if (!quiz || quiz.phase !== 'question') return;
+      if (app.mode === 'master' && Object.keys(quiz.answers).length < gs.players.length) {
+        showToast('Minden játékos válaszát rögzítsd a felfedés előtt!');
+        return;
+      }
       const question = quiz.questions[quiz.roundIndex];
       Object.entries(quiz.answers).forEach(([playerId, answerIndex]) => {
         if (answerIndex === question.correctIndex) {
@@ -1862,6 +1948,7 @@
           del.addEventListener('click', () => {
             app.ppDraftPlayers.splice(idx, 1);
             renderPassPlayDraft();
+            saveAppSnapshot();
           });
           chip.appendChild(del);
         }
@@ -1873,7 +1960,7 @@
       const gs = app.gameState;
       if (!gs) return;
 
-      const isHostController = app.mode === 'host' || app.mode === 'passplay';
+      const isHostController = app.mode === 'host' || app.mode === 'passplay' || app.mode === 'master';
 
       if (gs.screen === 'lobby') {
         switchView('viewLobby');
@@ -1919,10 +2006,15 @@
       }
 
       document.getElementById('lobbyPlayerCountPill').textContent = `${gs.players.length} fő`;
-      document.getElementById('lobbyRoleTag').textContent = isHostController ? '👑 Házigazda' : '📱 Vendég';
+      document.getElementById('lobbyRoleTag').textContent = app.mode === 'master'
+        ? '🎤 Játékvezető'
+        : isHostController ? '👑 Házigazda' : '📱 Vendég';
 
       const grid = document.getElementById('lobbyPlayersContainer');
       grid.innerHTML = '';
+      if (app.mode === 'master') {
+        document.getElementById('lobbyPlayersTitle').textContent = '🎉 Játékosok';
+      }
       gs.players.forEach(p => {
         const card = document.createElement('div');
         card.className = 'flex items-center gap-2.5 p-2.5 rounded-2xl bg-pine-950/85 border border-emerald-500/30 animate-pop';
@@ -1931,7 +2023,7 @@
           <div class="min-w-0 flex-1">
             <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(p.name)}</p>
             <p class="text-[10px] font-semibold ${p.isHost ? 'text-amber-400' : 'text-emerald-400'}">
-              ${p.isHost ? '👑 Házigazda' : '✅ Bent van'}
+              ${p.isHost ? '👑 Házigazda' : app.mode === 'master' ? '🎉 Játékos' : '✅ Bent van'}
             </p>
           </div>
         `;
@@ -1965,22 +2057,29 @@
         votingBox.classList.remove('hidden');
         resultsBox.classList.add('hidden');
 
-        // Aktuális szavazó meghatározása
+        // A játékvezető a szóbeli szavazatokat egyenként rögzíti a nevekre kattintva.
         let activeVoter = null;
+        const masterMode = app.mode === 'master';
         if (app.mode === 'passplay') {
           activeVoter = gs.players[app.ppTurnIndex] || gs.players[0];
           document.getElementById('mltPassPlayBanner').classList.remove('hidden');
           document.getElementById('mltPassPlayVoterName').textContent = `${activeVoter.avatar} ${activeVoter.name} szavaz`;
+        } else if (masterMode) {
+          document.getElementById('mltPassPlayBanner').classList.remove('hidden');
+          document.getElementById('mltPassPlayVoterName').textContent = 'Kattints egy névre minden szavazatnál';
         } else {
           document.getElementById('mltPassPlayBanner').classList.add('hidden');
           activeVoter = gs.players.find(p => p.id === app.myId) || null;
         }
 
-        const alreadyVoted = activeVoter ? Boolean(mlt.votes[activeVoter.id]) : true;
+        const canMasterVote = masterMode && voteCount < totalPlayers;
+        const alreadyVoted = masterMode
+          ? !canMasterVote
+          : activeVoter ? Boolean(mlt.votes[activeVoter.id]) : true;
         const grid = document.getElementById('mltCandidatesGrid');
         const waitMsg = document.getElementById('mltVotedWaitingMsg');
 
-        if (activeVoter && !alreadyVoted) {
+        if ((activeVoter && !alreadyVoted) || canMasterVote) {
           grid.classList.remove('hidden');
           waitMsg.classList.add('hidden');
           grid.innerHTML = '';
@@ -1995,14 +2094,26 @@
             `;
             btn.addEventListener('click', () => {
               SoundFX.tap();
-              if (app.mode === 'passplay') {
+              if (masterMode) {
+                dispatchAction({
+                  type: 'MLT_VOTE',
+                  voterId: `master_${mlt.roundIndex}_${voteCount}`,
+                  targetId: candidate.id
+                });
+              } else if (app.mode === 'passplay') {
                 app.ppTurnIndex += 1;
+                dispatchAction({
+                  type: 'MLT_VOTE',
+                  voterId: activeVoter.id,
+                  targetId: candidate.id
+                });
+              } else {
+                dispatchAction({
+                  type: 'MLT_VOTE',
+                  voterId: activeVoter.id,
+                  targetId: candidate.id
+                });
               }
-              dispatchAction({
-                type: 'MLT_VOTE',
-                voterId: activeVoter.id,
-                targetId: candidate.id
-              });
             });
             grid.appendChild(btn);
           });
@@ -2010,12 +2121,17 @@
           grid.classList.add('hidden');
           waitMsg.classList.remove('hidden');
           document.getElementById('mltWaitingProgressText').textContent =
-            activeVoter
+            masterMode
+              ? `Minden szavazat rögzítve: ${voteCount} / ${totalPlayers}`
+              : activeVoter
               ? `${voteCount} / ${totalPlayers} szavazat érkezett be eddig...`
               : `Kivetítő mód – ${voteCount} / ${totalPlayers} szavazat érkezett be`;
         }
 
-        document.getElementById('mltForceRevealWrap').classList.toggle('hidden', !(isHostController && voteCount > 0));
+        document.getElementById('mltForceRevealWrap').classList.toggle(
+          'hidden',
+          !isHostController || (masterMode ? voteCount < totalPlayers : voteCount === 0)
+        );
       } else {
         // Eredmények fázis
         votingBox.classList.add('hidden');
@@ -2077,7 +2193,7 @@
         guessPhase.classList.add('hidden');
 
         const doneCount = Object.keys(ttl.submissions).length;
-        document.getElementById('ttlReadyCountLabel').textContent = `${doneCount} / ${gs.players.length} kész`;
+        document.getElementById('ttlReadyCountLabel').textContent = `${doneCount} / ${gs.players.length} játékos`;
 
         const statusRow = document.getElementById('ttlPlayersStatusRow');
         statusRow.innerHTML = '';
@@ -2089,16 +2205,20 @@
               ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
               : 'bg-pine-800 border-slate-700 text-slate-300'
           }`;
-          badge.textContent = `${p.avatar} ${p.name}: ${ready ? 'Kész ✅' : 'Még írja ✍️'}`;
+          badge.textContent = `${p.avatar} ${p.name}: ${ready ? 'Rögzítve ✅' : 'Várakozik'}`;
           statusRow.appendChild(badge);
         });
 
         let writer = null;
-        if (app.mode === 'passplay') {
+        if (isLocalPlayMode()) {
           writer = gs.players[app.ppTurnIndex] || null;
           if (writer) {
             document.getElementById('ttlPassPlayWriterBanner').classList.remove('hidden');
             document.getElementById('ttlPassPlayWriterName').textContent = `${writer.avatar} ${writer.name} következik`;
+            document.querySelector('#ttlPassPlayWriterBanner p').textContent =
+              app.mode === 'master'
+                ? 'Kérd meg a soron következő játékost, és rögzítsd a válaszait:'
+                : 'Titkos írás – csak ő nézze a képernyőt:';
           }
         } else {
           document.getElementById('ttlPassPlayWriterBanner').classList.add('hidden');
@@ -2108,7 +2228,10 @@
         const alreadySubmitted = writer ? Boolean(ttl.submissions[writer.id]) : true;
         document.getElementById('ttlStatementsForm').classList.toggle('hidden', !writer || alreadySubmitted);
         document.getElementById('ttlSubmittedWaitBox').classList.toggle('hidden', !writer || !alreadySubmitted);
-        document.getElementById('ttlHostForceStartWrap').classList.toggle('hidden', !(isHostController && doneCount > 0));
+        document.getElementById('ttlHostForceStartWrap').classList.toggle(
+          'hidden',
+          !isHostController || (app.mode === 'master' ? doneCount < gs.players.length : doneCount === 0)
+        );
       } else {
         // Guessing vagy Revealed fázis
         setupPhase.classList.add('hidden');
@@ -2122,12 +2245,14 @@
         document.getElementById('ttlSubjectName').textContent = author.name;
 
         let guesser = null;
-        if (app.mode === 'passplay') {
+        if (isLocalPlayMode()) {
           const eligible = gs.players.filter(p => p.id !== turn.authorId);
           guesser = eligible[app.ppTurnIndex] || null;
           if (guesser && ttl.phase === 'guessing') {
             document.getElementById('ttlPassPlayGuesserBanner').classList.remove('hidden');
             document.getElementById('ttlPassPlayGuesserName').textContent = `${guesser.avatar} ${guesser.name} tippel`;
+            document.querySelector('#ttlPassPlayGuesserBanner p').textContent =
+              app.mode === 'master' ? 'Rögzítsd a szóbeli tippet:' : 'Most ő tippel:';
           } else {
             document.getElementById('ttlPassPlayGuesserBanner').classList.add('hidden');
           }
@@ -2173,7 +2298,7 @@
           if (ttl.phase === 'guessing' && guesser && !isAuthorSelf && myGuess === undefined) {
             btn.addEventListener('click', () => {
               SoundFX.tap();
-              if (app.mode === 'passplay') {
+              if (isLocalPlayMode()) {
                 app.ppTurnIndex += 1;
               }
               dispatchAction({
@@ -2224,7 +2349,12 @@
           document.getElementById('ttlGuestNextWait').classList.toggle('hidden', isHostController);
         } else {
           revealBox.classList.add('hidden');
-          forceRevealTurn.classList.toggle('hidden', !isHostController);
+          const eligibleCount = gs.players.filter(player => player.id !== turn.authorId).length;
+          const guessCount = Object.keys(ttl.guesses).length;
+          forceRevealTurn.classList.toggle(
+            'hidden',
+            !isHostController || (app.mode === 'master' ? guessCount < eligibleCount : guessCount === 0)
+          );
         }
       }
     }
@@ -2268,11 +2398,15 @@
         resultsBox.classList.add('hidden');
 
         let activePlayer = null;
-        if (app.mode === 'passplay') {
+        if (isLocalPlayMode()) {
           activePlayer = gs.players[app.ppTurnIndex] || null;
           document.getElementById('quizPassPlayBanner').classList.toggle('hidden', !activePlayer);
           if (activePlayer) {
             document.getElementById('quizPassPlayPlayerName').textContent = `${activePlayer.avatar} ${activePlayer.name} válaszol`;
+            document.querySelector('#quizPassPlayBanner p').textContent =
+              app.mode === 'master'
+                ? 'A játékvezető rögzíti a szóbeli választ:'
+                : 'Add át a telefont neki:';
           }
         } else {
           document.getElementById('quizPassPlayBanner').classList.add('hidden');
@@ -2293,7 +2427,7 @@
             button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
             button.addEventListener('click', () => {
               SoundFX.tap();
-              if (app.mode === 'passplay') app.ppTurnIndex += 1;
+              if (isLocalPlayMode()) app.ppTurnIndex += 1;
               dispatchAction({ type: 'QUIZ_ANSWER', playerId: activePlayer.id, answerIndex: index });
             });
             optionsGrid.appendChild(button);
@@ -2302,7 +2436,10 @@
         document.getElementById('quizWaitingProgressText').textContent = activePlayer
           ? `${answerCount} / ${gs.players.length} válasz érkezett be eddig...`
           : `Kivetítő mód – ${answerCount} / ${gs.players.length} válasz érkezett be`;
-        document.getElementById('quizForceRevealWrap').classList.toggle('hidden', !(isHostController && answerCount > 0));
+        document.getElementById('quizForceRevealWrap').classList.toggle(
+          'hidden',
+          !isHostController || (app.mode === 'master' ? answerCount < gs.players.length : answerCount === 0)
+        );
       } else {
         answerBox.classList.add('hidden');
         resultsBox.classList.remove('hidden');
@@ -2393,6 +2530,82 @@
     // =========================================================================
     // 7. ESEMÉNYKEZELŐK ÉS INDÍTÁS
     // =========================================================================
+    function updateResumePanel() {
+      const saved = loadAppSnapshot();
+      const panel = document.getElementById('resumeGamePanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden', !(saved && saved.gameState));
+      if (saved?.gameState) {
+        const label = document.getElementById('resumeGameHint');
+        if (label) {
+          const modeLabel = saved.mode === 'master' || saved.mode === 'passplay' ? 'TV-s játékvezetői játék' : saved.mode === 'host' ? 'házigazda szoba' : 'telefonos csatlakozás';
+          label.textContent = `${modeLabel} – ${saved.gameState.players?.length || 0} játékos – mentett állapot`;
+        }
+      }
+    }
+
+    function restoreAppSnapshot(saved) {
+      app.mode = saved.mode === 'passplay' ? 'master' : saved.mode || 'none';
+      app.roomCode = saved.roomCode || '';
+      app.myId = saved.myId || app.myId;
+      app.playerName = saved.playerName || '';
+      app.selectedAvatar = saved.selectedAvatar || AVATARS[0];
+      app.selectedRounds = saved.selectedRounds || 5;
+      app.customPrompts = Array.isArray(saved.customPrompts) ? saved.customPrompts : [];
+      app.ppDraftPlayers = Array.isArray(saved.ppDraftPlayers) ? saved.ppDraftPlayers : app.ppDraftPlayers;
+      app.ppTurnIndex = Number.isInteger(saved.ppTurnIndex) ? saved.ppTurnIndex : 0;
+      app.gameState = saved.gameState || null;
+
+      if (!app.gameState) {
+        switchView('viewHome');
+        return;
+      }
+
+      if (app.mode === 'client' && app.roomCode && app.playerName) {
+        joinClientSession(app.roomCode, app.playerName);
+        return;
+      }
+
+      if (app.mode === 'host' && typeof Peer !== 'undefined' && app.roomCode) {
+        const code = app.roomCode;
+        const peerId = `xmas-party-${code}`;
+        const peer = new Peer(peerId);
+        app.peer = peer;
+        peer.on('open', () => {
+          showToast(`Szoba újrakapcsolva: ${code} 🎄`);
+          renderQrCode(code);
+          renderApp();
+        });
+        peer.on('connection', (conn) => {
+          conn.on('data', (msg) => {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'JOIN_REQUEST') {
+              const p = msg.player;
+              if (!p || !p.id) return;
+              app.clientConns[p.id] = conn;
+              const existingIdx = app.gameState.players.findIndex(x => x.id === p.id);
+              if (existingIdx >= 0) {
+                app.gameState.players[existingIdx] = { ...app.gameState.players[existingIdx], ...p };
+              } else {
+                app.gameState.players.push({
+                  id: p.id,
+                  name: p.name.slice(0, 16),
+                  avatar: p.avatar || '🎅',
+                  isHost: false
+                });
+              }
+              broadcastState();
+            } else if (msg.type === 'CLIENT_ACTION') {
+              processHostAction(msg.action);
+            }
+          });
+        });
+      }
+
+      saveAppSnapshot();
+      renderApp();
+    }
+
     function bindAllEvents() {
       // Hang kapcsoló
       document.getElementById('muteBtn').addEventListener('click', (e) => {
@@ -2403,8 +2616,28 @@
 
       // Kilépés gomb
       document.getElementById('exitGameBtn').addEventListener('click', () => {
-        cleanupConnections();
+        saveAppSnapshot();
+        cleanupConnections(true);
+        app.mode = 'none';
+        app.roomCode = '';
         switchView('viewHome');
+        updateResumePanel();
+      });
+
+      document.getElementById('resumeGameBtn').addEventListener('click', () => {
+        const saved = loadAppSnapshot();
+        if (!saved) return;
+        restoreAppSnapshot(saved);
+        document.getElementById('resumeGamePanel').classList.add('hidden');
+      });
+
+      document.getElementById('discardGameBtn').addEventListener('click', () => {
+        cleanupConnections();
+        clearAppSnapshot();
+        app.customPrompts = [];
+        app.gameState = null;
+        switchView('viewHome');
+        showToast('A mentett játék törölve.');
       });
 
       // Host szoba indítás
@@ -2432,7 +2665,8 @@
 
       // Pass & Play fiók és játékoskezelés
       document.getElementById('togglePassPlayBtn').addEventListener('click', () => {
-        document.getElementById('passPlaySetupPanel').classList.toggle('hidden');
+        const hidden = document.getElementById('passPlaySetupPanel').classList.toggle('hidden');
+        document.getElementById('togglePassPlayBtn').textContent = hidden ? 'Játékosok listája ▸' : 'Játékosok listája ▾';
       });
 
       document.getElementById('ppAddPlayerBtn').addEventListener('click', () => {
@@ -2453,13 +2687,14 @@
         });
         inp.value = '';
         renderPassPlayDraft();
+        saveAppSnapshot();
       });
 
       document.getElementById('ppPlayerNameInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') document.getElementById('ppAddPlayerBtn').click();
       });
 
-      document.getElementById('ppStartLobbyBtn').addEventListener('click', startPassPlaySession);
+      document.getElementById('ppStartLobbyBtn').addEventListener('click', startGameMasterSession);
 
       // Sandbox URL dinamikus QR frissítés
       document.getElementById('customPublicUrlInput').addEventListener('input', (e) => {
@@ -2497,6 +2732,7 @@
       document.querySelectorAll('.round-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           app.selectedRounds = Number(btn.dataset.rounds) || 5;
+          saveAppSnapshot();
           document.querySelectorAll('.round-opt').forEach(b => {
             const active = b === btn;
             b.className = active
@@ -2516,6 +2752,7 @@
           text = '...' + text.charAt(0).toLowerCase() + text.slice(1);
         }
         app.customPrompts.push({ text, category: cat });
+        saveAppSnapshot();
         inp.value = '';
         const counter = document.getElementById('customPromptCounter');
         counter.classList.remove('hidden');
@@ -2614,7 +2851,7 @@
         }
 
         let writerId = app.myId;
-        if (app.mode === 'passplay') {
+        if (isLocalPlayMode()) {
           const writer = gs.players[app.ppTurnIndex];
           if (!writer) return;
           writerId = writer.id;
@@ -2661,18 +2898,18 @@
       renderQuizQuestionList();
       bindAllEvents();
 
-      const params = new URLSearchParams(window.location.search);
-      const rawRoom = params.get('room') || '';
-      const cleanCode = rawRoom.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-
-      if (cleanCode.length === 4) {
-        document.getElementById('mobileRoomCodeInput').value = cleanCode;
-        document.getElementById('homeJoinCodeInput').value = cleanCode;
-        switchView('viewMobileJoin');
-        setTimeout(() => document.getElementById('mobilePlayerNameInput')?.focus(), 120);
-      } else {
-        switchView('viewHome');
+      updateResumePanel();
+      const savedSession = loadAppSnapshot();
+      if (savedSession?.gameState) {
+        const hasHostView = savedSession.mode === 'host' || savedSession.mode === 'passplay' || savedSession.mode === 'master';
+        if (!hasHostView) {
+          updateResumePanel();
+        }
       }
+
+      window.addEventListener('beforeunload', saveAppSnapshot);
+
+      switchView('viewHome');
     });
   </script>
 </body>
