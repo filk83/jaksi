@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="hu" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Karácsonyi Buli Vetélkedő 🎄</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            pine: {
+              950: '#050816',
+              900: '#080f24',
+              800: '#101c3b',
+              700: '#172a56'
+            },
+            amber: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              800: '#155e75',
+              900: '#164e63',
+              950: '#083344'
+            },
+            emerald: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554'
+            },
+            teal: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              800: '#155e75',
+              900: '#164e63',
+              950: '#083344'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Outfit', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Külső könyvtárak (QRCode.js, PeerJS, Canvas Confetti) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      position: relative;
+      background-color: #050816;
+      background-image:
+        radial-gradient(circle at 50% 50%, #080f24 0%, #050816 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::before {
+      background:
+        radial-gradient(ellipse at 12% 20%, rgba(14, 165, 233, 0.2), transparent 38%),
+        radial-gradient(ellipse at 84% 74%, rgba(79, 70, 229, 0.17), transparent 42%),
+        radial-gradient(ellipse at 52% 108%, rgba(6, 182, 212, 0.12), transparent 38%);
+      filter: blur(12px);
+      animation: ambientDrift 20s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      background-image:
+        linear-gradient(rgba(96, 165, 250, 0.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96, 165, 250, 0.075) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at center, black 10%, transparent 82%);
+      opacity: 0.48;
+      animation: gridPulse 9s ease-in-out infinite;
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 28, 59, 0.88), rgba(8, 15, 36, 0.82));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      box-shadow: 0 20px 55px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(191, 219, 254, 0.06);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.16);
+    }
+
+    @keyframes ambientDrift {
+      from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+      to { transform: translate3d(1.5%, 1%, 0) scale(1.08); }
+    }
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.55; }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.93) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #qrCodeBox img, #qrCodeBox canvas {
+      margin: 0 auto;
+      display: block;
+      border-radius: 0.75rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+      border-radius: 0 !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before,
+      body::after,
+      .animate-pop {
+        animation: none;
+      }
+      #snowCanvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950 flex flex-col">
+
+  <!-- Finom animált kék fényrészecskék -->
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Toast üzenet sáv -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4 w-[92%] max-w-md">
+    <div id="toastInner" class="px-4 py-3 rounded-2xl bg-pine-800 border border-amber-400/50 text-amber-100 text-sm font-semibold shadow-2xl flex items-center justify-center gap-2 text-center"></div>
+  </div>
+
+  <!-- Fejléc -->
+  <header class="relative z-10 border-b border-amber-500/20 bg-pine-950/75 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">🎄</span>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-amber-300 via-amber-400 to-sky-200 bg-clip-text text-transparent">
+            Karácsonyi Buli Vetélkedő
+          </h1>
+          <p id="headerSubtitle" class="text-[11px] text-emerald-300/75 font-medium hidden sm:block">
+            TV + Telefonos QR-kódos Buli &amp; 1 Eszközös Mód
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="muteBtn" type="button" class="px-3 py-1.5 rounded-xl bg-pine-800 hover:bg-pine-700 border border-amber-500/30 text-xs font-bold text-amber-200 transition active:scale-95">
+          🔊 Hang
+        </button>
+        <span id="headerRoomBadge" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-extrabold text-amber-300 tracking-widest">
+          SZOBA: <span id="headerRoomCodeText">----</span>
+        </span>
+        <button id="exitGameBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-500/40 text-xs font-bold text-red-200 transition active:scale-95">
+          Kilépés
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Fő tartalom -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- 1. KEZDŐKÉPERNYŐ -->
+    <section id="viewHome" class="space-y-6 animate-pop">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
+          <span>📺 TV / Laptop Kivetítő</span>
+          <span>•</span>
+          <span>📱 Telefonos QR-belépés</span>
+        </span>
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">
+          Csapassuk!
+        </h2>
+        <p class="text-sm sm:text-base text-slate-300">
+          Akinek nincs net a telefojan annak osztok de O mosogat
+        </p>
+      </div>
+
+      <!-- Két fő kártya: TV Host vs Telefonos csatlakozás -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- A) Szoba indítása (TV / Laptop) -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-amber-400/40 gold-glow">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider">📺 Házigazda / TV</span>
+              <span class="text-3xl">🎅</span>
+            </div>
+            <div>
+              <h3 class="font-display text-2xl font-extrabold text-white">Szoba indítása (TV / Laptop)</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Kapsz egy 4 betűs szobakódot és egy nagy QR-kódot. Te is játszhatsz a házigazda gépről, vagy vezetheted csak kivetítőként!
+              </p>
+            </div>
+
+            <div class="bg-pine-950/75 p-4 rounded-2xl border border-amber-500/20 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-amber-200 mb-1">Házigazda neve</label>
+                <input id="hostNameInput" type="text" maxlength="16" placeholder="Pl. Házigazda / Tibo"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-pine-800 border border-amber-500/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400 font-medium">Avatárod:</span>
+                <div id="hostAvatarBar" class="flex gap-1.5 flex-wrap"></div>
+              </div>
+              <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+                <input id="hostPlaysCheckbox" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+                <span class="text-xs text-slate-200 font-medium">Én is beszállok játékosként erről a gépről</span>
+              </label>
+            </div>
+          </div>
+
+          <button id="createHostRoomBtn" type="button" class="mt-5 w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-base sm:text-lg shadow-xl shadow-amber-500/25 transition active:scale-[0.98]">
+            🚀 Szoba indítása (TV / Laptop)
+          </button>
+        </div>
+
+        <!-- B) Csatlakozás telefonról -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-emerald-400/35">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">📱 Vendég telefon</span>
+              <span class="text-3xl">🥂</span>
+            </div>
+            <div>
+              <h3 class="font-display text-2xl font-extrabold text-white">Csatlakozás telefonról</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Olvasd be a TV-n lévő QR-kódot, vagy írd be ide a 4 betűs szobakódot, válassz egy ünnepi avatárt, és lépj be!
+              </p>
+            </div>
+
+            <div class="bg-pine-950/75 p-4 rounded-2xl border border-emerald-500/20 space-y-3">
+              <div class="flex gap-2.5">
+                <div class="w-28">
+                  <label class="block text-xs font-bold text-emerald-300 mb-1">Szobakód</label>
+                  <input id="homeJoinCodeInput" type="text" maxlength="4" placeholder="BULI"
+                    class="w-full text-center uppercase tracking-widest font-display font-black text-lg px-2 py-2.5 rounded-xl bg-pine-800 border border-amber-500/40 text-amber-300 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-bold text-emerald-300 mb-1">Beceneved</label>
+                  <input id="homeJoinNameInput" type="text" maxlength="16" placeholder="Pl. Bejgli Király"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-pine-800 border border-emerald-500/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-400" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-300 mb-1">Ünnepi avatár</label>
+                <div id="homeJoinAvatarGrid" class="grid grid-cols-6 gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="homeJoinRoomBtn" type="button" class="mt-5 w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-black text-base sm:text-lg shadow-xl shadow-emerald-500/20 transition active:scale-[0.98]">
+            🎟️ Belépés a buliba →
+          </button>
+        </div>
+      </div>
+
+      <!-- C) 1 Eszközös Mód (Pass & Play) -->
+      <div class="glass-card rounded-3xl p-5 border-slate-700/70">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🎲</span>
+            <div>
+              <h4 class="font-display font-bold text-base text-white">1 Eszközös mód (Pass &amp; Play – azonnali teszt és körbeadás)</h4>
+              <p class="text-xs text-slate-300">Internet és külön telefonok nélkül, egyetlen képernyőn körbeadva (2–10 játékos).</p>
+            </div>
+          </div>
+          <button id="togglePassPlayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 border border-amber-500/35 text-xs font-extrabold text-amber-300 transition whitespace-nowrap">
+            Játékosok beállítása ▾
+          </button>
+        </div>
+
+        <div id="passPlaySetupPanel" class="hidden mt-4 pt-4 border-t border-slate-700/60 space-y-3 animate-pop">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="ppPlayerNameInput" type="text" maxlength="16" placeholder="Új játékos neve..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-pine-800 border border-emerald-500/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+            <div class="flex gap-2">
+              <button id="ppAddPlayerBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
+                + Hozzáad
+              </button>
+              <button id="ppStartLobbyBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+                Indítás 1 eszközön →
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Résztvevők (min. 2, max. 10 fő):</span>
+            <span id="ppCountLabel" class="font-bold text-amber-300">3 fő</span>
+          </div>
+          <div id="ppPlayersChips" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1/B. MOBIL QR BELÉPŐ KÉPERNYŐ (?room=XXXX) -->
+    <section id="viewMobileJoin" class="hidden max-w-md mx-auto w-full animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-7 border-amber-400/50 gold-glow text-center space-y-5">
+        <div class="space-y-1.5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold tracking-wider">
+            📷 QR-KÓDOS BELÉPÉS
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white">Csatlakozz a bulihoz!</h2>
+          <p class="text-xs text-slate-300">Add meg a neved és válassz egy ünnepi karaktert!</p>
+        </div>
+
+        <div class="bg-pine-950/80 p-4 rounded-2xl border border-emerald-500/25 space-y-4 text-left">
+          <div>
+            <label class="block text-xs font-bold text-amber-300 mb-1">Szobakód</label>
+            <input id="mobileRoomCodeInput" type="text" maxlength="4" placeholder="BULI"
+              class="w-full text-center uppercase tracking-[0.25em] font-display font-black text-2xl py-2.5 rounded-xl bg-pine-800 border-2 border-amber-400/50 text-amber-300 focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-emerald-300 mb-1">Beceneved</label>
+            <input id="mobilePlayerNameInput" type="text" maxlength="16" placeholder="Pl. Anna, Sanyi, Grincs..."
+              class="w-full px-4 py-3 rounded-xl bg-pine-800 border-2 border-emerald-500/35 text-white placeholder-slate-400 text-base font-semibold focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-emerald-300 mb-1.5">Válassz avatárt</label>
+            <div id="mobileAvatarGrid" class="grid grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <button id="mobileSubmitJoinBtn" type="button" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-lg shadow-xl shadow-amber-500/30 transition active:scale-[0.98]">
+          🎉 Belépés a buliba
+        </button>
+
+        <button id="mobileBackHomeBtn" type="button" class="text-xs text-slate-400 hover:text-amber-300 underline">
+          Vissza a főoldalra
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. LOBBY NÉZET -->
+    <section id="viewLobby" class="hidden space-y-6 animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Bal oszlop: QR kód + Szobakód + Csatlakozott vendégek -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-5 border-amber-400/35">
+          <div id="lobbyQrSection" class="bg-pine-950/85 rounded-2xl p-4 sm:p-5 border border-amber-500/30 text-center space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">📱 Csatlakozás telefonról</span>
+              <button id="copyInviteLinkBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold transition active:scale-95">
+                🔗 Link másolása
+              </button>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Szobakód</p>
+              <div id="lobbyRoomCodeDisplay" class="font-display text-4xl sm:text-5xl font-black tracking-[0.22em] text-amber-400 select-all">
+                ----
+              </div>
+            </div>
+
+            <!-- Fehér kártyán nagy kontrasztú QR kód arany kerettel -->
+            <div class="inline-block mx-auto bg-white p-3.5 rounded-2xl shadow-xl border-4 border-amber-400">
+              <div id="qrCodeBox" class="w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center"></div>
+            </div>
+
+            <p class="text-xs text-emerald-200 font-semibold">
+              📷 Olvasd be a telefonod kamerájával!
+            </p>
+
+            <!-- Sandbox URL segítő -->
+            <div id="sandboxUrlHelper" class="hidden pt-2.5 border-t border-slate-800 text-left space-y-2">
+              <label for="customPublicUrlInput" class="block text-[11px] font-bold text-amber-300 leading-snug">
+                🌐 Ha külső linkre tetted fel pl. Netlify-ra, másold ide a linket a QR-kódhoz:
+              </label>
+              <input id="customPublicUrlInput" type="url" placeholder="https://te-bulid.netlify.app"
+                class="w-full px-3 py-2 rounded-xl bg-pine-800 border border-amber-500/40 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-amber-400" />
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span id="sandboxRoomHint" class="text-[11px] text-slate-400 font-mono">Szobakód: ----</span>
+                <button id="openTestMobileBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">
+                  📱 Teszt mobil nézet megnyitása
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vendéglista -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display font-bold text-base text-white">🎉 Csatlakozott játékosok</h3>
+              <span id="lobbyPlayerCountPill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">0 fő</span>
+            </div>
+            <div id="lobbyPlayersContainer" class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Jobb oszlop: Játékmód választó -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl sm:text-2xl font-black text-white">Válassz játékmódot</h2>
+              <span id="lobbyRoleTag" class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">👑 Házigazda</span>
+            </div>
+
+            <!-- 1. Játékmód: Ki a legvalószínűbb, hogy...? -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-pine-950/75 border border-amber-500/30 space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[11px] font-extrabold uppercase">1. Játékmód</span>
+                  <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">👑 Ki a legvalószínűbb, hogy...?</h3>
+                  <p class="text-xs text-slate-300 mt-1">
+                    Felmegy egy merész vagy vicces állítás, mindenki rászavaz valakire, a végén pedig ünnepélyes Díjátadón osztunk címeket!
+                  </p>
+                </div>
+                <span class="text-3xl">🏆</span>
+              </div>
+
+              <div id="mltHostControls" class="space-y-3 pt-2 border-t border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-300">Körök száma:</span>
+                  <div id="mltRoundSelector" class="flex gap-1.5">
+                    <button type="button" data-rounds="5" class="round-opt px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">5 kör</button>
+                    <button type="button" data-rounds="8" class="round-opt px-3 py-1.5 rounded-xl bg-pine-800 text-slate-200 font-bold text-xs border border-slate-700">8 kör</button>
+                    <button type="button" data-rounds="10" class="round-opt px-3 py-1.5 rounded-xl bg-pine-800 text-slate-200 font-bold text-xs border border-slate-700">10 kör</button>
+                    <button type="button" data-rounds="15" class="round-opt px-3 py-1.5 rounded-xl bg-pine-800 text-slate-200 font-bold text-xs border border-slate-700">15 kör</button>
+                  </div>
+                </div>
+
+                <!-- Saját kérdés hozzáadása -->
+                <div class="space-y-1.5">
+                  <label class="block text-xs font-semibold text-emerald-300">Saját belsős kérdés hozzáadása (opcionális):</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="customPromptInput" type="text" maxlength="100" placeholder="Pl. ...még januárban sem bontja le a fát"
+                      class="flex-1 px-3 py-2 rounded-xl bg-pine-800 border border-emerald-500/30 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-amber-400" />
+                    <div class="flex gap-1.5">
+                      <select id="customPromptCat" class="px-2.5 py-2 rounded-xl bg-pine-800 border border-emerald-500/30 text-xs text-amber-200 focus:outline-none">
+                        <option value="chaos">👑 Káosz</option>
+                        <option value="survivor">🛡️ Túlélő</option>
+                        <option value="holiday">🎄 Karácsony</option>
+                        <option value="party">🥂 Buli</option>
+                      </select>
+                      <button id="addCustomPromptBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                        + Hozzáad
+                      </button>
+                    </div>
+                  </div>
+                  <p id="customPromptCounter" class="hidden text-[11px] text-amber-300 font-semibold"></p>
+                </div>
+
+                <button id="startMltGameBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg shadow-amber-500/20 transition active:scale-[0.98]">
+                  👑 Indítás: Ki a legvalószínűbb?
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Játékmód: Két igazság, egy hazugság -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-pine-950/75 border border-emerald-500/30 space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase">2. Játékmód</span>
+                  <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">🕵️ Két igazság, egy hazugság</h3>
+                  <p class="text-xs text-slate-300 mt-1">
+                    Mindenki beír magáról 2 igaz állítást és 1 kamut. Az app megkeveri, a többiek pedig tippelnek, melyik a hazugság!
+                  </p>
+                </div>
+                <span class="text-3xl">🎭</span>
+              </div>
+
+              <div id="ttlHostControls" class="pt-2 border-t border-slate-800">
+                <button id="startTtlGameBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]">
+                  🕵️ Indítás: Két igazság, egy hazugság
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Játékmód: kvíz -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-pine-950/75 border border-sky-500/30 space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[11px] font-extrabold uppercase">3. Játékmód</span>
+                  <h3 class="font-display text-lg sm:text-xl font-extrabold text-white mt-1">🧠 Kvíz a társaságról</h3>
+                  <p class="text-xs text-slate-300 mt-1">
+                    Készíts kérdéseket az összegyűjtött infókból, a többiek pedig válasszák ki a helyes választ!
+                  </p>
+                </div>
+                <span class="text-3xl">✨</span>
+              </div>
+
+              <div id="quizHostControls" class="space-y-3 pt-2 border-t border-slate-800">
+                <div class="space-y-2">
+                  <label for="quizQuestionInput" class="block text-xs font-semibold text-sky-300">Kérdés</label>
+                  <input id="quizQuestionInput" type="text" maxlength="160" placeholder="Pl. Ki járt már három kontinensen?"
+                    class="w-full px-3 py-2 rounded-xl bg-pine-800 border border-sky-500/30 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-sky-400" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-pine-800 border border-slate-700">
+                      <input type="radio" name="quizCorrect" value="0" checked class="accent-sky-400" />
+                      <input id="quizOption0" type="text" maxlength="70" placeholder="A válasz"
+                        class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-pine-800 border border-slate-700">
+                      <input type="radio" name="quizCorrect" value="1" class="accent-sky-400" />
+                      <input id="quizOption1" type="text" maxlength="70" placeholder="B válasz"
+                        class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-pine-800 border border-slate-700">
+                      <input type="radio" name="quizCorrect" value="2" class="accent-sky-400" />
+                      <input id="quizOption2" type="text" maxlength="70" placeholder="C válasz (opcionális)"
+                        class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-pine-800 border border-slate-700">
+                      <input type="radio" name="quizCorrect" value="3" class="accent-sky-400" />
+                      <input id="quizOption3" type="text" maxlength="70" placeholder="D válasz (opcionális)"
+                        class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+                    </label>
+                  </div>
+                  <p class="text-[11px] text-slate-400">Jelöld be a helyes választ. Legalább két válaszlehetőség szükséges.</p>
+                  <button id="addQuizQuestionBtn" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+                    + Kérdés hozzáadása
+                  </button>
+                </div>
+                <div id="quizQuestionList" class="space-y-2"></div>
+                <p id="quizQuestionCounter" class="text-[11px] text-sky-300 font-semibold">Még nincs kérdés.</p>
+                <button id="startQuizGameBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg shadow-sky-500/20 transition active:scale-[0.98]">
+                  🧠 Indítás: Kvíz a társaságról
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="guestLobbyWaitBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-center text-xs sm:text-sm text-amber-200 font-bold">
+            ⏳ Várd meg, amíg a házigazda elindítja a játékot a TV-n!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. JÁTÉK 1: KI A LEGVALÓSZÍNŰBB, HOGY...? -->
+    <section id="viewMlt" class="hidden space-y-5 animate-pop">
+      <!-- Felső sáv -->
+      <div class="flex flex-wrap items-center justify-between gap-2 glass-card px-4 py-3 rounded-2xl">
+        <div class="flex items-center gap-2">
+          <span id="mltRoundPill" class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 font-extrabold text-xs">1 / 5 kör</span>
+          <span id="mltCatPill" class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-xs">👑 Káosz</span>
+        </div>
+        <div id="mltVoteCounterPill" class="text-xs font-extrabold text-amber-200">
+          Szavazatok: 0 / 0
+        </div>
+      </div>
+
+      <!-- Kérdés kártya -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center border-amber-400/40 gold-glow space-y-2">
+        <p class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-extrabold">Ki a legvalószínűbb, hogy...</p>
+        <h2 id="mltPromptText" class="font-display text-2xl sm:text-3xl md:text-4xl font-black text-white leading-snug">
+          ...elalszik a saját születésnapján?
+        </h2>
+      </div>
+
+      <!-- Szavazó felület -->
+      <div id="mltVotingBox" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div id="mltPassPlayBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-center">
+          <p class="text-xs text-amber-200 font-semibold">Add át a telefont neki:</p>
+          <p id="mltPassPlayVoterName" class="font-display text-xl font-black text-white mt-0.5">🎅 Anna szavaz</p>
+        </div>
+
+        <div id="mltCandidatesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+        <div id="mltVotedWaitingMsg" class="hidden text-center py-6 space-y-2">
+          <div class="text-4xl">✅</div>
+          <p class="font-display font-bold text-lg text-emerald-300">Szavazatod rögzítve!</p>
+          <p id="mltWaitingProgressText" class="text-xs text-slate-300">Várakozás a többiekre...</p>
+        </div>
+
+        <div id="mltForceRevealWrap" class="hidden pt-2 text-center">
+          <button id="mltForceRevealBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+            ⚡ Eredmény felfedése most (nem várunk tovább)
+          </button>
+        </div>
+      </div>
+
+      <!-- Kör eredménye (Sávdiagram) -->
+      <div id="mltResultsBox" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5 animate-pop">
+        <div class="text-center space-y-1">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">Eredményhirdetés</span>
+          <h3 id="mltRoundWinnerTitle" class="font-display text-xl sm:text-2xl font-black text-white">
+            A legtöbb szavazatot kapta: ...
+          </h3>
+        </div>
+
+        <div id="mltBarsContainer" class="space-y-3"></div>
+
+        <!-- Kör közbeni gyors kérdés beszúrás (csak házigazdának) -->
+        <div id="mltMidRoundAddBox" class="hidden pt-3 border-t border-slate-700/70 space-y-2">
+          <label class="block text-xs font-semibold text-emerald-300">💡 Szúrj be egy gyors kérdést a következő körre:</label>
+          <div class="flex gap-2">
+            <input id="mltMidRoundInput" type="text" maxlength="100" placeholder="Pl. ...elsőként nyitja ki az összes ajándékot"
+              class="flex-1 px-3 py-2 rounded-xl bg-pine-800 border border-emerald-500/30 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-amber-400" />
+            <button id="mltMidRoundAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
+              + Beszúrás
+            </button>
+          </div>
+        </div>
+
+        <div id="mltNextBtnWrap" class="pt-2 flex justify-center">
+          <button id="mltNextRoundBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 transition active:scale-[0.98]">
+            Következő kérdés →
+          </button>
+        </div>
+        <p id="mltGuestNextWait" class="hidden text-center text-xs text-amber-300 font-bold">
+          ⏳ A házigazda hamarosan indítja a következő kört...
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. JÁTÉK 2: KÉT IGAZSÁG, EGY HAZUGSÁG -->
+    <section id="viewTtl" class="hidden space-y-5 animate-pop">
+      <!-- Fázis 1: Állítások beküldése -->
+      <div id="ttlSetupPhase" class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="text-center space-y-1">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">1. Fázis: Állítások írása</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white">Két igazság, egy hazugság</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Írj be 2 igaz állítást magadról és 1 hihető kamut, majd jelöld meg, melyik a hazugság!</p>
+        </div>
+
+        <!-- Házigazda státusz tábla: Kész vs Még írja -->
+        <div class="bg-pine-950/75 p-4 rounded-2xl border border-slate-700/70 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Beküldési állapot:</span>
+            <span id="ttlReadyCountLabel" class="font-extrabold text-amber-300">0 / 0 kész</span>
+          </div>
+          <div id="ttlPlayersStatusRow" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Pass & Play fejléc -->
+        <div id="ttlPassPlayWriterBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-center">
+          <p class="text-xs text-amber-200 font-semibold">Titkos írás – csak ő nézze a képernyőt:</p>
+          <p id="ttlPassPlayWriterName" class="font-display text-xl font-black text-white mt-0.5">🎅 Anna következik</p>
+        </div>
+
+        <!-- Beviteli űrlap -->
+        <form id="ttlStatementsForm" class="space-y-3.5">
+          <div class="p-3.5 rounded-2xl bg-pine-950/80 border border-emerald-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-emerald-300">1. állítás</label>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-red-300 cursor-pointer">
+                <input type="radio" name="lieIndex" value="0" class="accent-red-500" />
+                <span>Ez a HAZUGSÁG 🤥</span>
+              </label>
+            </div>
+            <input id="ttlStmt0" type="text" maxlength="110" required placeholder="Pl. Egyszer véletlenül felszálltam egy rossz repülőgépre..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pine-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pine-950/80 border border-emerald-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-emerald-300">2. állítás</label>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-red-300 cursor-pointer">
+                <input type="radio" name="lieIndex" value="1" class="accent-red-500" />
+                <span>Ez a HAZUGSÁG 🤥</span>
+              </label>
+            </div>
+            <input id="ttlStmt1" type="text" maxlength="110" required placeholder="Pl. Meg tudok enni egy egész tepsi bejglit egy ültő helyemben..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pine-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pine-950/80 border border-red-500/35 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-emerald-300">3. állítás</label>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-red-300 cursor-pointer">
+                <input type="radio" name="lieIndex" value="2" checked class="accent-red-500" />
+                <span>Ez a HAZUGSÁG 🤥</span>
+              </label>
+            </div>
+            <input id="ttlStmt2" type="text" maxlength="110" required placeholder="Pl. Gyerekkoromban szerepeltem egy karácsonyi reklámban..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pine-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-black text-base shadow-lg transition active:scale-[0.98]">
+            ✅ Állítások beküldése
+          </button>
+        </form>
+
+        <div id="ttlSubmittedWaitBox" class="hidden text-center py-6 space-y-2">
+          <div class="text-4xl">🔒</div>
+          <p class="font-display font-bold text-lg text-emerald-300">Beküldve! Az app megkeverte az állításaidat.</p>
+          <p class="text-xs text-slate-300">Várjuk a többieket...</p>
+        </div>
+
+        <div id="ttlHostForceStartWrap" class="hidden pt-2 text-center">
+          <button id="ttlForceStartGuessingBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+            ⚡ Tippelés indítása a beküldöttekkel
+          </button>
+        </div>
+      </div>
+
+      <!-- Fázis 2: Tippelés és felfedés -->
+      <div id="ttlGuessPhase" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 text-center border-amber-400/40 space-y-2">
+          <span id="ttlTurnCounterPill" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">1 / 4 játékos</span>
+          <div class="text-4xl pt-1" id="ttlSubjectAvatar">🎅</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white">
+            <span id="ttlSubjectName" class="text-amber-300">Anna</span> állításai
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300">Melyik a HAZUGSÁG? Tippelj, és szerezz +100 pontot!</p>
+        </div>
+
+        <!-- Pass & Play tippelő jelző -->
+        <div id="ttlPassPlayGuesserBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-center">
+          <p class="text-xs text-amber-200 font-semibold">Most ő tippel:</p>
+          <p id="ttlPassPlayGuesserName" class="font-display text-xl font-black text-white">🦌 Bence</p>
+        </div>
+
+        <!-- 3 állítás kártya -->
+        <div id="ttlCardsList" class="space-y-3"></div>
+
+        <!-- Saját köröm üzenet -->
+        <div id="ttlOwnTurnNotice" class="hidden glass-card rounded-2xl p-5 text-center border-amber-400/30">
+          <p class="font-display font-bold text-base text-amber-300">🎭 Most a te állításaidat elemzik a többiek!</p>
+          <p class="text-xs text-slate-300 mt-1">Pókerarcot fel! Minden átvert játékosért +50 pontot kapsz.</p>
+        </div>
+
+        <!-- Felfedés utáni pontszám összesítő -->
+        <div id="ttlRevealSummaryBox" class="hidden glass-card rounded-3xl p-5 space-y-4 border-emerald-400/40 animate-pop">
+          <div class="text-center">
+            <h3 id="ttlRevealHeadline" class="font-display text-xl font-black text-white">Lebukott vagy átvert mindenkit?</h3>
+            <p id="ttlRevealSubtext" class="text-xs text-emerald-300 mt-1"></p>
+          </div>
+          <div id="ttlMiniScoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          <div id="ttlNextTurnHostWrap" class="text-center pt-1">
+            <button id="ttlNextTurnBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg transition active:scale-[0.98]">
+              Következő játékos →
+            </button>
+          </div>
+          <p id="ttlGuestNextWait" class="hidden text-center text-xs text-amber-300 font-bold">
+            ⏳ A házigazda lépteti a következő játékost...
+          </p>
+        </div>
+
+        <div id="ttlForceRevealTurnWrap" class="hidden text-center">
+          <button id="ttlForceRevealTurnBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold">
+            ⚡ Hazugság felfedése most
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. JÁTÉK 3: KVÍZ -->
+    <section id="viewQuiz" class="hidden space-y-5 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2 glass-card px-4 py-3 rounded-2xl">
+        <span id="quizRoundPill" class="px-3 py-1 rounded-xl bg-sky-500/20 text-sky-300 font-extrabold text-xs">1 / 1 kérdés</span>
+        <div id="quizAnswerCounterPill" class="text-xs font-extrabold text-sky-200">0 / 0 válasz</div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center border-sky-400/40 gold-glow space-y-2">
+        <p class="text-xs sm:text-sm uppercase tracking-widest text-sky-300 font-extrabold">🧠 Kvíz a társaságról</p>
+        <h2 id="quizQuestionText" class="font-display text-2xl sm:text-3xl md:text-4xl font-black text-white leading-snug"></h2>
+      </div>
+
+      <div id="quizAnswerBox" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div id="quizPassPlayBanner" class="hidden p-3.5 rounded-2xl bg-sky-500/20 border border-sky-400/45 text-center">
+          <p class="text-xs text-sky-200 font-semibold">Add át a telefont neki:</p>
+          <p id="quizPassPlayPlayerName" class="font-display text-xl font-black text-white mt-0.5"></p>
+        </div>
+        <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="quizWaitingMsg" class="hidden text-center py-5 space-y-2">
+          <div class="text-4xl">✅</div>
+          <p class="font-display font-bold text-lg text-sky-300">A válaszod rögzítve!</p>
+          <p id="quizWaitingProgressText" class="text-xs text-slate-300"></p>
+        </div>
+        <div id="quizForceRevealWrap" class="hidden pt-2 text-center">
+          <button id="quizForceRevealBtn" type="button" class="px-5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition">
+            ⚡ Eredmény felfedése most
+          </button>
+        </div>
+      </div>
+
+      <div id="quizResultsBox" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5 animate-pop">
+        <div class="text-center space-y-1">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">Helyes válasz</span>
+          <h3 id="quizCorrectAnswerText" class="font-display text-xl sm:text-2xl font-black text-white"></h3>
+        </div>
+        <div id="quizResultsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div id="quizMiniScoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <div id="quizNextBtnWrap" class="pt-2 flex justify-center">
+          <button id="quizNextQuestionBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg transition active:scale-[0.98]">
+            Következő kérdés →
+          </button>
+        </div>
+        <p id="quizGuestNextWait" class="hidden text-center text-xs text-sky-300 font-bold">⏳ A házigazda lépteti a következő kérdést...</p>
+      </div>
+    </section>
+
+    <!-- 6. ÜNNEPÉLYES DÍJÁTADÓ & RANGLISTA -->
+    <section id="viewAwards" class="hidden space-y-6 animate-pop">
+      <div class="text-center space-y-2">
+        <span class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-widest">
+          ✨ Ünnepélyes Eredményhirdetés ✨
+        </span>
+        <h2 id="awardsMainTitle" class="font-display text-3xl sm:text-4xl font-black text-white">
+          Az Est Díjazottjai
+        </h2>
+        <p id="awardsMainSubtitle" class="text-xs sm:text-sm text-slate-300">
+          Gratulálunk minden túlélőnek és káoszmesternek!
+        </p>
+      </div>
+
+      <!-- Díj kártyák -->
+      <div id="awardsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <!-- Teljes ranglista / szavazati összesítő -->
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h3 class="font-display font-bold text-base text-amber-200">📊 Teljes összesítés</h3>
+        <div id="awardsFullLeaderboard" class="space-y-2"></div>
+      </div>
+
+      <!-- Vissza a lobbyba -->
+      <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+        <button id="backToLobbyBtn" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg transition active:scale-[0.98]">
+          🔄 Új játék / Vissza a Lobbyba
+        </button>
+        <button id="fireConfettiAgainBtn" type="button" class="px-6 py-3.5 rounded-2xl bg-pine-800 hover:bg-pine-700 border border-amber-500/35 text-amber-200 font-bold text-sm transition active:scale-[0.98]">
+          🎊 Még több konfetti!
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. ADATOK, KÉRDÉSBANK ÉS KONSTANSOK
+    // =========================================================================
+    const AVATARS = ['🎅', '🤶', '🧝', '🦌', '⛄', '🍪', '🎄', '🎁', '🐧', '🧣', '🥂', '🔥'];
+
+    const CATEGORY_INFO = {
+      chaos: { label: '👑 Káosz', awardTitle: 'Az est Káosz-királya / Káosz-királynője', icon: '🏆', desc: 'Ahol ő felbukkan, ott garantáltan borul a forgatókönyv!' },
+      survivor: { label: '🛡️ Túlélő', awardTitle: 'A Legtutibb Túlélő', icon: '🛡️', desc: 'Még egy zombiapokalipszisből is mosolyogva sétálna ki!' },
+      holiday: { label: '🎄 Karácsony', awardTitle: 'A Karácsony Szelleme', icon: '🎄', desc: 'Benne él a legtisztább ünnepi hangulat egész évben!' },
+      party: { label: '🥂 Buli', awardTitle: 'A Buli Lelke', icon: '🌟', desc: 'Nélküle csak egy sima hétköznap este lett volna!' }
+    };
+
+    // 36 kreatív, vicces magyar kérdés
+    const BUILTIN_PROMPTS = [
+      { text: '...elalszik a saját születésnapján', category: 'chaos' },
+      { text: '...véletlenül egy hűtőbe zárja magát', category: 'chaos' },
+      { text: '...még január végén is karácsonyi zenét hallgat', category: 'holiday' },
+      { text: '...a buli végére mindenkinek új becenevet ad', category: 'party' },
+      { text: '...túlélne egy zombiapokalipszist pusztán szigszalaggal és kávéval', category: 'survivor' },
+      { text: '...véletlenül a főnöknek küldi el a bulis mémeket', category: 'chaos' },
+      { text: '...elsőként kezd el táncolni, még mielőtt elindulna a zene', category: 'party' },
+      { text: '...egy lakatlan szigeten is találna ingyen Wi-Fi-t', category: 'survivor' },
+      { text: '...elfelejti, hogy karácsony van, és ajándék nélkül állít be', category: 'chaos' },
+      { text: '...egyedül megeszi az egész tepsi bejglit, majd ártatlanul néz', category: 'holiday' },
+      { text: '...ismeretlenekkel is 5 perc alatt úgy beszélget, mintha gyerekkori haverok lennének', category: 'party' },
+      { text: '...1%-os telefonaksival is kihúzza még 4 órán keresztül', category: 'survivor' },
+      { text: '...ajándékcsomagolás közben saját magát is leragasztja celluxszal', category: 'holiday' },
+      { text: '...véletlenül elindít egy élő videót a zsebében', category: 'chaos' },
+      { text: '...még a nagyi-féle töltött káposztából is kér egy harmadik repetát', category: 'holiday' },
+      { text: '...egy IKEA-áruházban is eltéved térképpel a kezében', category: 'chaos' },
+      { text: '...két szál gyufából és egy rágóból is tábortüzet rakna a hóban', category: 'survivor' },
+      { text: '...a buli végén még a DJ-nek is ad pár zenei tanácsot', category: 'party' },
+      { text: '...véletlenül két különböző cipőben indul el otthonról', category: 'chaos' },
+      { text: '...bármilyen kínos csendet megtör egy teljesen random ténnyel', category: 'party' },
+      { text: '...ingyen kajáért képes lenne betévedni egy idegen esküvőre is', category: 'survivor' },
+      { text: '...30 ébresztőt állít be reggelre, mégis elalszik', category: 'chaos' },
+      { text: '...lealkudná a karácsonyfa árát még december 24-én délután is', category: 'holiday' },
+      { text: '...véletlenül lájkol egy 6 évvel ezelőtti fotót valaki profilján', category: 'chaos' },
+      { text: '...mindig nála van sebtapasz, powerbank és rágó egyszerre', category: 'survivor' },
+      { text: '...szilveszterkor már este 10-kor boldog új évet kíván mindenkinek', category: 'party' },
+      { text: '...kizárja magát a lakásból papucsban, miközben kiviszi a szemetet', category: 'chaos' },
+      { text: '...véletlenül a kutyának vagy macskának szánt ajándékot bontja ki elsőként', category: 'holiday' },
+      { text: '...egyetlen bőröndbe bepakolja egy háromhetes expedíció teljes felszerelését', category: 'survivor' },
+      { text: '...a társaságból elsőként kezd el karácsonyi dalokat énekelni teli torokból', category: 'holiday' },
+      { text: '...az összes társasjáték szabályát újraértelmezi a saját javára', category: 'party' },
+      { text: '...még a legunalmasabb céges meetingből is stand-up estet csinál', category: 'party' },
+      { text: '...egy horrorfilmben ő lenne az első, aki lemegy a pincébe megnézni, mi volt az a zaj', category: 'chaos' },
+      { text: '...híres lesz egy véletlen háttérben elkapott tévés interjúban', category: 'party' },
+      { text: '...még a Mikulásnak is kikészít egy pohár forralt bort a tej mellé', category: 'holiday' },
+      { text: '...bármilyen zárat kinyit egy hajcsattal és némi türelemmel', category: 'survivor' }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO API HANGHATÁSOK & KONFETTI & HÓESÉS
+    // =========================================================================
+    const SoundFX = {
+      muted: false,
+      ctx: null,
+      ensureCtx() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      tone(freq, dur = 0.16, type = 'triangle', delay = 0, vol = 0.08) {
+        if (this.muted) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + dur + 0.02);
+        } catch (_) {}
+      },
+      join() {
+        this.tone(659.25, 0.16, 'triangle', 0, 0.08);
+        this.tone(880.00, 0.25, 'triangle', 0.1, 0.09);
+      },
+      tap() {
+        this.tone(523.25, 0.1, 'sine', 0, 0.06);
+      },
+      reveal() {
+        this.tone(523.25, 0.16, 'triangle', 0, 0.09);
+        this.tone(659.25, 0.16, 'triangle', 0.1, 0.09);
+        this.tone(783.99, 0.18, 'triangle', 0.2, 0.1);
+        this.tone(1046.5, 0.36, 'triangle', 0.3, 0.11);
+      }
+    };
+
+    function fireHolidayConfetti() {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 95,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors: ['#f59e0b', '#10b981', '#ef4444', '#fde047', '#ffffff']
+      });
+    }
+
+    // Háttér fényrészecskék inicializálása
+    function initSnowfall() {
+      const canvas = document.getElementById('snowCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 48 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.4 + 1,
+        s: Math.random() * 0.7 + 0.3,
+        d: Math.random() * Math.PI * 2
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.4)';
+        ctx.beginPath();
+        for (const f of flakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.s;
+          f.x += Math.sin(f.d) * 0.35;
+          f.d += 0.015;
+          if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+        }
+        ctx.fill();
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    // =========================================================================
+    // 3. ALKALMAZÁS ÁLLAPOT ÉS PEERJS TÖBBJÁTÉKOS MOTOR
+    // =========================================================================
+    const CUSTOM_URL_KEY = 'kbv_custom_public_url';
+    const DEFAULT_QUIZ = [{"text": "Ki szeret meztelenkedni a legjobban, ha úgy hozza a helyzet?", "options": ["Makec", "Babyke", "Jaksi", "Tamás"], "correctIndex": 2}, {"text": "Ki szeret a legjobban videókat készíteni?", "options": ["Babyke", "Makec", "Tamás", "Katika"], "correctIndex": 1}, {"text": "Milyen extra rövid italt ivott Tamás Olaszországban?", "options": ["Pálinkát", "Krakent", "Gin tonicot"], "correctIndex": 1}, {"text": "Hova vitte be egyszer Babyke Jaksit Jaksi autójával az éjszaka közepén tévedésből?", "options": ["Ferihegyi reptérre", "Lovak közé", "Lőtérre"], "correctIndex": 0}, {"text": "Honnan származik Katika?", "options": ["Újpest", "Kőbánya", "Zugló"], "correctIndex": 1}, {"text": "Mit szeret Mak csinálni az emberekkel egy buli alkalmával?", "options": ["Pogózni", "Táncolni", "Hülye ruhákba öltöztetni"], "correctIndex": 2}, {"text": "Melyik országból indult el a karácsonyfa-állítás hagyománya?", "options": ["Németország", "Svédország", "USA", "Franciaország"], "correctIndex": 0}, {"text": "Hány rénszarvas húzza a Mikulás szánját Rudolf nélkül, a klasszikus dal szerint?", "options": ["6", "8", "9", "12"], "correctIndex": 1}, {"text": "Melyik a hagyományos magyar karácsonyi sütemény, amit dióval vagy mákkal töltenek?", "options": ["Bejgli", "Linzer", "Rétes", "Pozsonyi kifli"], "correctIndex": 0}, {"text": "Melyik nyelven született a Csendes éj (Stille Nacht) című dal?", "options": ["Németül", "Angolul", "Franciául", "Latinul"], "correctIndex": 0}, {"text": "A híres dal szerint mi sül a nyílt tűzön?", "options": ["Gesztenye", "Krumpli", "Kolbász", "Alma"], "correctIndex": 0}, {"text": "Mikor van szenteste?", "options": ["December 24.", "December 25.", "December 26.", "December 31."], "correctIndex": 0}];
+
+    const QUIZ_QUESTIONS_KEY = 'kbv_quiz_questions';
+
+    function loadSavedQuizQuestions() {
+      let savedQuestions;
+      try {
+        const saved = localStorage.getItem(QUIZ_QUESTIONS_KEY);
+        savedQuestions = saved ? JSON.parse(saved) : DEFAULT_QUIZ.map(q => ({ ...q, options: [...q.options] }));
+      } catch (error) {
+        console.error('A mentett kvízkérdések betöltése nem sikerült:', error);
+        return [];
+      }
+
+      if (!Array.isArray(savedQuestions)) {
+        console.error('A mentett kvízkérdések formátuma érvénytelen.');
+        return [];
+      }
+      return savedQuestions.filter(question =>
+        question &&
+        typeof question.text === 'string' &&
+        Array.isArray(question.options) &&
+        question.options.length >= 2 &&
+        question.options.every(option => typeof option === 'string' && option.trim()) &&
+        Number.isInteger(question.correctIndex) &&
+        question.correctIndex >= 0 &&
+        question.correctIndex < question.options.length
+      );
+    }
+
+    function saveQuizQuestions() {
+      try {
+        localStorage.setItem(QUIZ_QUESTIONS_KEY, JSON.stringify(app.quizQuestions));
+      } catch (error) {
+        console.error('A kvízkérdések mentése nem sikerült:', error);
+        showToast('A kvízkérdés most használható, de nem sikerült elmenteni a böngészőben.');
+      }
+    }
+
+    const app = {
+      mode: 'none', // 'host' | 'client' | 'passplay'
+      roomCode: '',
+      myId: 'p_' + Math.random().toString(36).slice(2, 9),
+      selectedAvatar: AVATARS[0],
+      selectedRounds: 5,
+      customPrompts: [],
+      quizQuestions: loadSavedQuizQuestions(),
+
+      // PeerJS kapcsolatok
+      peer: null,
+      hostConn: null,
+      clientConns: {}, // { playerId: DataConnection }
+
+      // Pass & Play ideiglenes játékoslista
+      ppDraftPlayers: [
+        { id: 'pp_1', name: 'Anna', avatar: '🎅', isHost: true },
+        { id: 'pp_2', name: 'Bence', avatar: '🦌', isHost: false },
+        { id: 'pp_3', name: 'Csilla', avatar: '🥂', isHost: false }
+      ],
+      ppTurnIndex: 0,
+
+      // Közös szinkronizált játékállapot
+      gameState: null
+    };
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      inner.textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-4');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function isSandboxEnv() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname || '';
+      return (
+        proto === 'about:' ||
+        proto === 'blob:' ||
+        proto === 'data:' ||
+        host.includes('googleusercontent') ||
+        host.includes('usercontent') ||
+        window.self !== window.top
+      );
+    }
+
+    function getJoinUrl(code) {
+      let saved = '';
+      try {
+        saved = (localStorage.getItem(CUSTOM_URL_KEY) || '').trim();
+      } catch (_) {}
+      const base = saved && /^https?:\/\//i.test(saved)
+        ? saved.replace(/\/+$/, '')
+        : `${window.location.origin}${window.location.pathname}`;
+      const sep = base.includes('?') ? '&' : '?';
+      return `${base}${sep}room=${code}`;
+    }
+
+    function switchView(viewId) {
+      ['viewHome', 'viewMobileJoin', 'viewLobby', 'viewMlt', 'viewTtl', 'viewQuiz', 'viewAwards'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
+
+      const inGame = viewId !== 'viewHome' && viewId !== 'viewMobileJoin';
+      document.getElementById('exitGameBtn').classList.toggle('hidden', !inGame);
+      const showRoomBadge = inGame && (app.mode === 'host' || app.mode === 'client');
+      document.getElementById('headerRoomBadge').classList.toggle('hidden', !showRoomBadge);
+      if (showRoomBadge) {
+        document.getElementById('headerRoomCodeText').textContent = app.roomCode;
+      }
+    }
+
+    function cleanupConnections() {
+      if (app.hostConn) {
+        try { app.hostConn.close(); } catch (_) {}
+        app.hostConn = null;
+      }
+      Object.values(app.clientConns).forEach(conn => {
+        try { conn.close(); } catch (_) {}
+      });
+      app.clientConns = {};
+      if (app.peer) {
+        try { app.peer.destroy(); } catch (_) {}
+        app.peer = null;
+      }
+      app.mode = 'none';
+      app.gameState = null;
+      app.roomCode = '';
+    }
+
+    // Állapot szétküldése minden csatlakozott telefonnak (Host)
+    function broadcastState() {
+      if (app.mode === 'host' && app.gameState) {
+        const state = app.gameState;
+        const clientState = state.quiz?.phase === 'question'
+          ? {
+              ...state,
+              quiz: {
+                ...state.quiz,
+                questions: state.quiz.questions.map(({ correctIndex, ...question }) => question)
+              }
+            }
+          : state;
+        Object.values(app.clientConns).forEach(conn => {
+          if (conn && conn.open) {
+            try {
+              conn.send({ type: 'STATE_SYNC', state: clientState });
+            } catch (_) {}
+          }
+        });
+      }
+      renderApp();
+    }
+
+    // Akció küldése (Client -> Host, vagy helyben végrehajtva ha Host / Pass&Play)
+    function dispatchAction(action) {
+      if (app.mode === 'client') {
+        if (app.hostConn && app.hostConn.open) {
+          app.hostConn.send({ type: 'CLIENT_ACTION', action });
+        } else {
+          showToast('Megszakadt a kapcsolat a TV-vel. Lépj be újra!');
+        }
+      } else if (app.mode === 'host' || app.mode === 'passplay') {
+        processHostAction(action);
+      }
+    }
+
+    // =========================================================================
+    // 4. PEERJS HOST & CLIENT INICIALIZÁLÁS
+    // =========================================================================
+    function startHostSession() {
+      if (typeof Peer === 'undefined') {
+        showToast('A PeerJS nem töltődött be. Használd az 1 Eszközös módot!');
+        return;
+      }
+
+      cleanupConnections();
+      const code = generateRoomCode();
+      const hostName = document.getElementById('hostNameInput').value.trim() || 'Házigazda';
+      const hostPlays = document.getElementById('hostPlaysCheckbox').checked;
+
+      app.mode = 'host';
+      app.roomCode = code;
+
+      const initialPlayers = [];
+      if (hostPlays) {
+        initialPlayers.push({
+          id: app.myId,
+          name: hostName,
+          avatar: app.selectedAvatar,
+          isHost: true
+        });
+      }
+
+      app.gameState = {
+        code,
+        screen: 'lobby', // 'lobby' | 'mlt' | 'ttl' | 'quiz' | 'awards'
+        players: initialPlayers,
+        mlt: null,
+        ttl: null,
+        quiz: null,
+        awards: null
+      };
+
+      const peerId = `xmas-party-${code}`;
+      const peer = new Peer(peerId);
+      app.peer = peer;
+
+      peer.on('open', () => {
+        showToast(`Szoba megnyitva: ${code} 🎄`);
+        renderQrCode(code);
+        renderApp();
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'JOIN_REQUEST') {
+            const p = msg.player;
+            if (!p || !p.id) return;
+            app.clientConns[p.id] = conn;
+            const existingIdx = app.gameState.players.findIndex(x => x.id === p.id);
+            if (existingIdx >= 0) {
+              app.gameState.players[existingIdx] = { ...app.gameState.players[existingIdx], ...p };
+            } else {
+              app.gameState.players.push({
+                id: p.id,
+                name: p.name.slice(0, 16),
+                avatar: p.avatar || '🎅',
+                isHost: false
+              });
+              SoundFX.join();
+              showToast(`${p.avatar} ${p.name} csatlakozott!`);
+            }
+            broadcastState();
+          } else if (msg.type === 'CLIENT_ACTION') {
+            processHostAction(msg.action);
+          }
+        });
+
+        conn.on('close', () => {
+          // Kapcsolat bontásakor megtartjuk a játékost a pontok miatt, csak a socketet töröljük
+          for (const [pid, c] of Object.entries(app.clientConns)) {
+            if (c === conn) delete app.clientConns[pid];
+          }
+        });
+      });
+
+      peer.on('error', (err) => {
+        console.error('PeerJS Host hiba:', err);
+        if (err.type === 'unavailable-id') {
+          startHostSession();
+        } else {
+          showToast('Hálózati hiba a szoba indításakor. Próbáld újra!');
+        }
+      });
+
+      renderQrCode(code);
+      renderApp();
+    }
+
+    function joinClientSession(rawCode, rawName) {
+      const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const name = (rawName || '').trim();
+
+      if (code.length !== 4) {
+        showToast('Add meg a 4 betűs szobakódot!');
+        return;
+      }
+      if (!name) {
+        showToast('Írd be a becenevedet!');
+        return;
+      }
+      if (typeof Peer === 'undefined') {
+        showToast('A PeerJS nem érhető el ezen a hálózaton.');
+        return;
+      }
+
+      cleanupConnections();
+      app.mode = 'client';
+      app.roomCode = code;
+      showToast(`Csatlakozás a(z) ${code} szobához...`);
+
+      const peer = new Peer();
+      app.peer = peer;
+
+      peer.on('open', () => {
+        const conn = peer.connect(`xmas-party-${code}`, { reliable: true });
+        app.hostConn = conn;
+
+        conn.on('open', () => {
+          conn.send({
+            type: 'JOIN_REQUEST',
+            player: {
+              id: app.myId,
+              name,
+              avatar: app.selectedAvatar
+            }
+          });
+          SoundFX.join();
+          showToast(`Sikeresen beléptél: ${code} 🎉`);
+        });
+
+        conn.on('data', (msg) => {
+          if (msg && msg.type === 'STATE_SYNC' && msg.state) {
+            app.gameState = msg.state;
+            renderApp();
+          }
+        });
+
+        conn.on('close', () => {
+          showToast('A házigazda bezárta a szobát.');
+          cleanupConnections();
+          switchView('viewHome');
+        });
+
+        conn.on('error', () => {
+          showToast('Nem sikerült csatlakozni a szobához.');
+        });
+      });
+
+      peer.on('error', (err) => {
+        console.error('PeerJS Client hiba:', err);
+        showToast('Nem található ilyen szoba! Ellenőrizd a 4 betűs kódot.');
+        cleanupConnections();
+        switchView('viewMobileJoin');
+      });
+    }
+
+    function startPassPlaySession() {
+      if (app.ppDraftPlayers.length < 2) {
+        showToast('Legalább 2 játékos kell az 1 eszközös módhoz!');
+        return;
+      }
+      cleanupConnections();
+      app.mode = 'passplay';
+      app.roomCode = 'HELYI';
+      app.gameState = {
+        code: 'HELYI',
+        screen: 'lobby',
+        players: app.ppDraftPlayers.map(p => ({ ...p })),
+        mlt: null,
+        ttl: null,
+        quiz: null,
+        awards: null
+      };
+      renderApp();
+    }
+
+    // =========================================================================
+    // 5. HOST LOGIKA ÉS JÁTÉKMENET VEZÉRLÉS
+    // =========================================================================
+    function processHostAction(action) {
+      const gs = app.gameState;
+      if (!gs || !action) return;
+
+      if (action.type === 'MLT_VOTE') {
+        const mlt = gs.mlt;
+        if (!mlt || mlt.phase !== 'voting') return;
+        mlt.votes[action.voterId] = action.targetId;
+        if (Object.keys(mlt.votes).length >= gs.players.length) {
+          finalizeMltRound();
+        } else {
+          broadcastState();
+        }
+      } else if (action.type === 'TTL_SUBMIT') {
+        const ttl = gs.ttl;
+        if (!ttl || ttl.phase !== 'setup') return;
+        ttl.submissions[action.playerId] = action.entry;
+        if (Object.keys(ttl.submissions).length >= gs.players.length) {
+          beginTtlGuessing();
+        } else {
+          broadcastState();
+        }
+      } else if (action.type === 'TTL_GUESS') {
+        const ttl = gs.ttl;
+        if (!ttl || ttl.phase !== 'guessing') return;
+        const currentTurn = ttl.turns[ttl.turnIndex];
+        if (!currentTurn || action.guesserId === currentTurn.authorId) return;
+        ttl.guesses[action.guesserId] = action.chosenIndex;
+        const eligibleCount = gs.players.filter(p => p.id !== currentTurn.authorId).length;
+        if (Object.keys(ttl.guesses).length >= eligibleCount) {
+          revealTtlTurn();
+        } else {
+          broadcastState();
+        }
+      } else if (action.type === 'QUIZ_ANSWER') {
+        const quiz = gs.quiz;
+        const playerExists = gs.players.some(player => player.id === action.playerId);
+        const question = quiz?.questions[quiz.roundIndex];
+        if (
+          !quiz ||
+          quiz.phase !== 'question' ||
+          !question ||
+          !playerExists ||
+          quiz.answers[action.playerId] !== undefined ||
+          !Number.isInteger(action.answerIndex) ||
+          action.answerIndex < 0 ||
+          action.answerIndex >= question.options.length
+        ) return;
+        quiz.answers[action.playerId] = action.answerIndex;
+        if (Object.keys(quiz.answers).length >= gs.players.length) {
+          revealQuizQuestion();
+        } else {
+          broadcastState();
+        }
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // --- JÁTÉK 1: KI A LEGVALÓSZÍNŰBB, HOGY...? ---
+    function startMltGame() {
+      const gs = app.gameState;
+      if (!gs || gs.players.length < 2) {
+        showToast('Legalább 2 játékos szükséges az indításhoz!');
+        return;
+      }
+
+      const pool = [...app.customPrompts, ...shuffleArray(BUILTIN_PROMPTS)];
+      const selectedQuestions = pool.slice(0, app.selectedRounds);
+
+      gs.screen = 'mlt';
+      gs.mlt = {
+        questions: selectedQuestions,
+        roundIndex: 0,
+        phase: 'voting', // 'voting' | 'results'
+        votes: {},
+        catScores: { chaos: {}, survivor: {}, holiday: {}, party: {} },
+        totalVotes: {}
+      };
+      app.ppTurnIndex = 0;
+      broadcastState();
+    }
+
+    function finalizeMltRound() {
+      const gs = app.gameState;
+      const mlt = gs.mlt;
+      if (!mlt) return;
+
+      const q = mlt.questions[mlt.roundIndex];
+      const cat = q.category || 'party';
+
+      Object.values(mlt.votes).forEach(targetId => {
+        mlt.catScores[cat][targetId] = (mlt.catScores[cat][targetId] || 0) + 1;
+        mlt.totalVotes[targetId] = (mlt.totalVotes[targetId] || 0) + 1;
+      });
+
+      mlt.phase = 'results';
+      SoundFX.reveal();
+      broadcastState();
+    }
+
+    function advanceMltRound() {
+      const gs = app.gameState;
+      const mlt = gs.mlt;
+      if (!mlt) return;
+
+      if (mlt.roundIndex < mlt.questions.length - 1) {
+        mlt.roundIndex += 1;
+        mlt.phase = 'voting';
+        mlt.votes = {};
+        app.ppTurnIndex = 0;
+        broadcastState();
+      } else {
+        buildMltAwards();
+      }
+    }
+
+    function buildMltAwards() {
+      const gs = app.gameState;
+      const mlt = gs.mlt;
+      const players = gs.players;
+
+      const pickTop = (scoreMap, usedIds) => {
+        let best = null;
+        let max = -1;
+        players.forEach(p => {
+          const val = scoreMap[p.id] || 0;
+          const penalty = usedIds.has(p.id) ? 0.25 : 0;
+          if (val - penalty > max) {
+            max = val - penalty;
+            best = p;
+          }
+        });
+        if (best) usedIds.add(best.id);
+        return { player: best || players[0], count: scoreMap[(best || players[0]).id] || 0 };
+      };
+
+      const used = new Set();
+      const chaosWin = pickTop(mlt.catScores.chaos, used);
+      const survWin = pickTop(mlt.catScores.survivor, used);
+      const holWin = pickTop(mlt.catScores.holiday, used);
+      const soulWin = pickTop(mlt.totalVotes, used);
+
+      gs.awards = {
+        mode: 'mlt',
+        cards: [
+          { ...CATEGORY_INFO.chaos, winner: chaosWin.player, stat: `${chaosWin.count} káosz-szavazat` },
+          { ...CATEGORY_INFO.survivor, winner: survWin.player, stat: `${survWin.count} túlélő-szavazat` },
+          { ...CATEGORY_INFO.holiday, winner: holWin.player, stat: `${holWin.count} ünnepi szavazat` },
+          { ...CATEGORY_INFO.party, winner: soulWin.player, stat: `Összesen ${soulWin.count} szavazat` }
+        ],
+        leaderboard: [...players]
+          .map(p => ({ player: p, score: mlt.totalVotes[p.id] || 0, unit: 'szavazat' }))
+          .sort((a, b) => b.score - a.score)
+      };
+
+      gs.screen = 'awards';
+      fireHolidayConfetti();
+      SoundFX.reveal();
+      broadcastState();
+    }
+
+    // --- JÁTÉK 2: KÉT IGAZSÁG, EGY HAZUGSÁG ---
+    function startTtlGame() {
+      const gs = app.gameState;
+      if (!gs || gs.players.length < 2) {
+        showToast('Legalább 2 játékos szükséges az indításhoz!');
+        return;
+      }
+
+      const scores = {};
+      const correct = {};
+      const fooled = {};
+      gs.players.forEach(p => {
+        scores[p.id] = 0;
+        correct[p.id] = 0;
+        fooled[p.id] = 0;
+      });
+
+      gs.screen = 'ttl';
+      gs.ttl = {
+        phase: 'setup', // 'setup' | 'guessing' | 'revealed'
+        submissions: {},
+        turns: [],
+        turnIndex: 0,
+        guesses: {},
+        scores,
+        correct,
+        fooled
+      };
+      app.ppTurnIndex = 0;
+      broadcastState();
+    }
+
+    function beginTtlGuessing() {
+      const gs = app.gameState;
+      const ttl = gs.ttl;
+      const turns = [];
+
+      gs.players.forEach(p => {
+        const sub = ttl.submissions[p.id];
+        if (!sub) return;
+        const indexed = sub.statements.map((text, idx) => ({
+          text,
+          isLie: idx === sub.lieIndex
+        }));
+        const shuffled = shuffleArray(indexed);
+        turns.push({
+          authorId: p.id,
+          statements: shuffled.map(x => x.text),
+          lieIndex: shuffled.findIndex(x => x.isLie)
+        });
+      });
+
+      if (turns.length === 0) {
+        showToast('Még senki nem küldött be állításokat!');
+        return;
+      }
+
+      ttl.turns = shuffleArray(turns);
+      ttl.turnIndex = 0;
+      ttl.phase = 'guessing';
+      ttl.guesses = {};
+      app.ppTurnIndex = 0;
+      broadcastState();
+    }
+
+    function revealTtlTurn() {
+      const gs = app.gameState;
+      const ttl = gs.ttl;
+      const turn = ttl.turns[ttl.turnIndex];
+      if (!turn) return;
+
+      let fooledThisTurn = 0;
+      Object.entries(ttl.guesses).forEach(([guesserId, chosenIdx]) => {
+        if (chosenIdx === turn.lieIndex) {
+          ttl.scores[guesserId] = (ttl.scores[guesserId] || 0) + 100;
+          ttl.correct[guesserId] = (ttl.correct[guesserId] || 0) + 1;
+        } else {
+          fooledThisTurn += 1;
+        }
+      });
+
+      ttl.scores[turn.authorId] = (ttl.scores[turn.authorId] || 0) + fooledThisTurn * 50;
+      ttl.fooled[turn.authorId] = (ttl.fooled[turn.authorId] || 0) + fooledThisTurn;
+      ttl.phase = 'revealed';
+
+      SoundFX.reveal();
+      broadcastState();
+    }
+
+    function advanceTtlTurn() {
+      const gs = app.gameState;
+      const ttl = gs.ttl;
+      if (ttl.turnIndex < ttl.turns.length - 1) {
+        ttl.turnIndex += 1;
+        ttl.phase = 'guessing';
+        ttl.guesses = {};
+        app.ppTurnIndex = 0;
+        broadcastState();
+      } else {
+        buildTtlAwards();
+      }
+    }
+
+    function buildTtlAwards() {
+      const gs = app.gameState;
+      const ttl = gs.ttl;
+      const players = gs.players;
+
+      const sortedByScore = [...players].sort((a, b) => (ttl.scores[b.id] || 0) - (ttl.scores[a.id] || 0));
+      const bestDetective = [...players].sort((a, b) => (ttl.correct[b.id] || 0) - (ttl.correct[a.id] || 0))[0];
+      const bestPokerFace = [...players].sort((a, b) => (ttl.fooled[b.id] || 0) - (ttl.fooled[a.id] || 0))[0];
+
+      gs.awards = {
+        mode: 'ttl',
+        cards: [
+          {
+            icon: '🕵️',
+            awardTitle: 'Mesterdetektív',
+            winner: bestDetective,
+            stat: `${ttl.correct[bestDetective.id] || 0} lebuktatott hazugság`,
+            desc: 'Előtte semmilyen kamu nem maradhat titokban!'
+          },
+          {
+            icon: '🎭',
+            awardTitle: 'A Nagy Pókerarc',
+            winner: bestPokerFace,
+            winner2: null,
+            stat: `${ttl.fooled[bestPokerFace.id] || 0} játékost vert át`,
+            desc: 'Rezdületlen arccal adta elő a legnagyobb képtelenséget is!'
+          }
+        ],
+        leaderboard: sortedByScore.map(p => ({
+          player: p,
+          score: ttl.scores[p.id] || 0,
+          unit: 'pont'
+        }))
+      };
+
+      gs.screen = 'awards';
+      fireHolidayConfetti();
+      SoundFX.reveal();
+      broadcastState();
+    }
+
+    // --- JÁTÉK 3: KVÍZ A TÁRSASÁGRÓL ---
+    function startQuizGame() {
+      const gs = app.gameState;
+      if (!gs || gs.players.length < 2) {
+        showToast('Legalább 2 játékos szükséges az indításhoz!');
+        return;
+      }
+      if (app.quizQuestions.length === 0) {
+        showToast('Előbb adj hozzá legalább egy kvízkérdést!');
+        return;
+      }
+
+      const scores = Object.fromEntries(gs.players.map(player => [player.id, 0]));
+      gs.screen = 'quiz';
+      gs.quiz = {
+        questions: app.quizQuestions.map(question => ({ ...question, options: [...question.options] })),
+        roundIndex: 0,
+        phase: 'question',
+        answers: {},
+        scores
+      };
+      app.ppTurnIndex = 0;
+      broadcastState();
+    }
+
+    function revealQuizQuestion() {
+      const quiz = app.gameState?.quiz;
+      if (!quiz || quiz.phase !== 'question') return;
+      const question = quiz.questions[quiz.roundIndex];
+      Object.entries(quiz.answers).forEach(([playerId, answerIndex]) => {
+        if (answerIndex === question.correctIndex) {
+          quiz.scores[playerId] = (quiz.scores[playerId] || 0) + 1;
+        }
+      });
+      quiz.phase = 'results';
+      SoundFX.reveal();
+      broadcastState();
+    }
+
+    function advanceQuizQuestion() {
+      const gs = app.gameState;
+      const quiz = gs?.quiz;
+      if (!quiz) return;
+      if (quiz.roundIndex < quiz.questions.length - 1) {
+        quiz.roundIndex += 1;
+        quiz.phase = 'question';
+        quiz.answers = {};
+        app.ppTurnIndex = 0;
+        broadcastState();
+      } else {
+        buildQuizAwards();
+      }
+    }
+
+    function buildQuizAwards() {
+      const gs = app.gameState;
+      const quiz = gs?.quiz;
+      if (!quiz) return;
+      const leaderboard = [...gs.players]
+        .map(player => ({ player, score: quiz.scores[player.id] || 0, unit: 'pont' }))
+        .sort((a, b) => b.score - a.score);
+      const winner = leaderboard[0];
+      const winners = leaderboard.filter(row => row.score === winner.score);
+      gs.awards = {
+        mode: 'quiz',
+        cards: winners.map(row => ({
+          icon: '🧠',
+          awardTitle: winners.length > 1 ? 'Megosztott kvízbajnok' : 'A Kvíz Királya / Királynője',
+          winner: row.player,
+          stat: `${row.score} / ${quiz.questions.length} pont`,
+          desc: winners.length > 1
+            ? `${winners.length} játékos végzett holtversenyben az élen!`
+            : 'A társaság titkait és a jó válaszokat is ő vágta a legjobban!'
+        })),
+        leaderboard
+      };
+      gs.screen = 'awards';
+      fireHolidayConfetti();
+      SoundFX.reveal();
+      broadcastState();
+    }
+
+    // =========================================================================
+    // 6. UI RENDERELÉS (LOBBY, MLT, TTL, DÍJÁTADÓ)
+    // =========================================================================
+    let lastQrUrl = '';
+
+    function renderQrCode(code) {
+      if (typeof QRCode === 'undefined') return;
+      const url = getJoinUrl(code);
+      if (url === lastQrUrl) return;
+      const box = document.getElementById('qrCodeBox');
+      if (!box) return;
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: url,
+        width: 184,
+        height: 184,
+        colorDark: '#050816',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      lastQrUrl = url;
+    }
+
+    function renderAvatarPickers() {
+      const renderGrid = (containerId, compact = false) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        const list = compact ? AVATARS.slice(0, 6) : AVATARS;
+        list.forEach(emoji => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = app.selectedAvatar === emoji;
+          btn.className = compact
+            ? `w-7 h-7 rounded-lg text-sm flex items-center justify-center transition ${active ? 'bg-amber-500/35 border border-amber-400 scale-110' : 'bg-pine-800 opacity-75 hover:opacity-100'}`
+            : `h-10 rounded-xl text-xl flex items-center justify-center transition active:scale-90 ${active ? 'bg-amber-500/35 border-2 border-amber-400 scale-105' : 'bg-pine-800 border border-slate-700 hover:border-emerald-400/50'}`;
+          btn.textContent = emoji;
+          btn.addEventListener('click', () => {
+            app.selectedAvatar = emoji;
+            renderAvatarPickers();
+          });
+          el.appendChild(btn);
+        });
+      };
+
+      renderGrid('hostAvatarBar', true);
+      renderGrid('homeJoinAvatarGrid', false);
+      renderGrid('mobileAvatarGrid', false);
+    }
+
+    function renderPassPlayDraft() {
+      const container = document.getElementById('ppPlayersChips');
+      const countLbl = document.getElementById('ppCountLabel');
+      if (!container) return;
+      countLbl.textContent = `${app.ppDraftPlayers.length} fő`;
+      container.innerHTML = '';
+      app.ppDraftPlayers.forEach((p, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-pine-800 border border-emerald-500/30 text-xs font-bold text-white';
+        chip.innerHTML = `<span>${p.avatar} ${escapeHtml(p.name)}</span>`;
+        if (app.ppDraftPlayers.length > 2) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'text-red-400 hover:text-red-300 font-black ml-1';
+          del.textContent = '×';
+          del.addEventListener('click', () => {
+            app.ppDraftPlayers.splice(idx, 1);
+            renderPassPlayDraft();
+          });
+          chip.appendChild(del);
+        }
+        container.appendChild(chip);
+      });
+    }
+
+    function renderApp() {
+      const gs = app.gameState;
+      if (!gs) return;
+
+      const isHostController = app.mode === 'host' || app.mode === 'passplay';
+
+      if (gs.screen === 'lobby') {
+        switchView('viewLobby');
+        renderLobbyView(gs, isHostController);
+      } else if (gs.screen === 'mlt') {
+        switchView('viewMlt');
+        renderMltView(gs, isHostController);
+      } else if (gs.screen === 'ttl') {
+        switchView('viewTtl');
+        renderTtlView(gs, isHostController);
+      } else if (gs.screen === 'quiz') {
+        switchView('viewQuiz');
+        renderQuizView(gs, isHostController);
+      } else if (gs.screen === 'awards') {
+        switchView('viewAwards');
+        renderAwardsView(gs, isHostController);
+      }
+    }
+
+    function renderLobbyView(gs, isHostController) {
+      const qrSection = document.getElementById('lobbyQrSection');
+      if (app.mode === 'host' || app.mode === 'client') {
+        qrSection.classList.remove('hidden');
+        document.getElementById('lobbyRoomCodeDisplay').textContent = gs.code;
+        renderQrCode(gs.code);
+
+        const helper = document.getElementById('sandboxUrlHelper');
+        if (isSandboxEnv()) {
+          helper.classList.remove('hidden');
+          document.getElementById('sandboxRoomHint').textContent = `Szobakód: ${gs.code}`;
+          const inp = document.getElementById('customPublicUrlInput');
+          if (inp && !inp.value) {
+            try {
+              const saved = localStorage.getItem(CUSTOM_URL_KEY);
+              if (saved) inp.value = saved;
+            } catch (_) {}
+          }
+        } else {
+          helper.classList.add('hidden');
+        }
+      } else {
+        qrSection.classList.add('hidden');
+      }
+
+      document.getElementById('lobbyPlayerCountPill').textContent = `${gs.players.length} fő`;
+      document.getElementById('lobbyRoleTag').textContent = isHostController ? '👑 Házigazda' : '📱 Vendég';
+
+      const grid = document.getElementById('lobbyPlayersContainer');
+      grid.innerHTML = '';
+      gs.players.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-2.5 p-2.5 rounded-2xl bg-pine-950/85 border border-emerald-500/30 animate-pop';
+        card.innerHTML = `
+          <span class="text-2xl">${p.avatar}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(p.name)}</p>
+            <p class="text-[10px] font-semibold ${p.isHost ? 'text-amber-400' : 'text-emerald-400'}">
+              ${p.isHost ? '👑 Házigazda' : '✅ Bent van'}
+            </p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('mltHostControls').classList.toggle('hidden', !isHostController);
+      document.getElementById('ttlHostControls').classList.toggle('hidden', !isHostController);
+      document.getElementById('quizHostControls').classList.toggle('hidden', !isHostController);
+      document.getElementById('guestLobbyWaitBanner').classList.toggle('hidden', isHostController);
+    }
+
+    function renderMltView(gs, isHostController) {
+      const mlt = gs.mlt;
+      if (!mlt) return;
+
+      const q = mlt.questions[mlt.roundIndex];
+      const catMeta = CATEGORY_INFO[q.category] || CATEGORY_INFO.party;
+      const voteCount = Object.keys(mlt.votes).length;
+      const totalPlayers = gs.players.length;
+
+      document.getElementById('mltRoundPill').textContent = `${mlt.roundIndex + 1} / ${mlt.questions.length} kör`;
+      document.getElementById('mltCatPill').textContent = catMeta.label;
+      document.getElementById('mltVoteCounterPill').textContent = `${voteCount}/${totalPlayers} szavazat megérkezett`;
+      document.getElementById('mltPromptText').textContent = q.text;
+
+      const votingBox = document.getElementById('mltVotingBox');
+      const resultsBox = document.getElementById('mltResultsBox');
+
+      if (mlt.phase === 'voting') {
+        votingBox.classList.remove('hidden');
+        resultsBox.classList.add('hidden');
+
+        // Aktuális szavazó meghatározása
+        let activeVoter = null;
+        if (app.mode === 'passplay') {
+          activeVoter = gs.players[app.ppTurnIndex] || gs.players[0];
+          document.getElementById('mltPassPlayBanner').classList.remove('hidden');
+          document.getElementById('mltPassPlayVoterName').textContent = `${activeVoter.avatar} ${activeVoter.name} szavaz`;
+        } else {
+          document.getElementById('mltPassPlayBanner').classList.add('hidden');
+          activeVoter = gs.players.find(p => p.id === app.myId) || null;
+        }
+
+        const alreadyVoted = activeVoter ? Boolean(mlt.votes[activeVoter.id]) : true;
+        const grid = document.getElementById('mltCandidatesGrid');
+        const waitMsg = document.getElementById('mltVotedWaitingMsg');
+
+        if (activeVoter && !alreadyVoted) {
+          grid.classList.remove('hidden');
+          waitMsg.classList.add('hidden');
+          grid.innerHTML = '';
+
+          gs.players.forEach(candidate => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'p-4 rounded-2xl bg-pine-950/85 hover:bg-pine-800 border-2 border-emerald-500/30 hover:border-amber-400 flex flex-col items-center gap-1.5 transition active:scale-95';
+            btn.innerHTML = `
+              <span class="text-3xl sm:text-4xl">${candidate.avatar}</span>
+              <span class="font-display font-bold text-sm text-white truncate max-w-full">${escapeHtml(candidate.name)}</span>
+            `;
+            btn.addEventListener('click', () => {
+              SoundFX.tap();
+              if (app.mode === 'passplay') {
+                app.ppTurnIndex += 1;
+              }
+              dispatchAction({
+                type: 'MLT_VOTE',
+                voterId: activeVoter.id,
+                targetId: candidate.id
+              });
+            });
+            grid.appendChild(btn);
+          });
+        } else {
+          grid.classList.add('hidden');
+          waitMsg.classList.remove('hidden');
+          document.getElementById('mltWaitingProgressText').textContent =
+            activeVoter
+              ? `${voteCount} / ${totalPlayers} szavazat érkezett be eddig...`
+              : `Kivetítő mód – ${voteCount} / ${totalPlayers} szavazat érkezett be`;
+        }
+
+        document.getElementById('mltForceRevealWrap').classList.toggle('hidden', !(isHostController && voteCount > 0));
+      } else {
+        // Eredmények fázis
+        votingBox.classList.add('hidden');
+        resultsBox.classList.remove('hidden');
+
+        const counts = {};
+        gs.players.forEach(p => (counts[p.id] = 0));
+        Object.values(mlt.votes).forEach(tid => {
+          counts[tid] = (counts[tid] || 0) + 1;
+        });
+
+        const sorted = [...gs.players].sort((a, b) => counts[b.id] - counts[a.id]);
+        const topPlayer = sorted[0];
+        const totalV = Math.max(1, Object.keys(mlt.votes).length);
+
+        document.getElementById('mltRoundWinnerTitle').textContent =
+          counts[topPlayer.id] > 0
+            ? `${topPlayer.avatar} ${topPlayer.name} kapta a legtöbb szavazatot!`
+            : 'Nem érkezett szavazat ebben a körben';
+
+        const bars = document.getElementById('mltBarsContainer');
+        bars.innerHTML = '';
+        sorted.forEach((p, idx) => {
+          const c = counts[p.id] || 0;
+          const pct = Math.round((c / totalV) * 100);
+          const row = document.createElement('div');
+          row.className = 'space-y-1';
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span class="text-white">${p.avatar} ${escapeHtml(p.name)}</span>
+              <span class="text-amber-300">${c} szavazat (${pct}%)</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-pine-950 overflow-hidden border border-slate-800">
+              <div class="h-full rounded-full transition-all duration-700 ${idx === 0 && c > 0 ? 'bg-gradient-to-r from-amber-400 to-amber-500' : 'bg-emerald-500/75'}" style="width: ${pct}%"></div>
+            </div>
+          `;
+          bars.appendChild(row);
+        });
+
+        const isLast = mlt.roundIndex >= mlt.questions.length - 1;
+        document.getElementById('mltNextRoundBtn').textContent = isLast
+          ? '🏆 Díjátadó Indítása →'
+          : 'Következő kérdés →';
+        document.getElementById('mltMidRoundAddBox').classList.toggle('hidden', !(isHostController && !isLast));
+        document.getElementById('mltNextBtnWrap').classList.toggle('hidden', !isHostController);
+        document.getElementById('mltGuestNextWait').classList.toggle('hidden', isHostController);
+      }
+    }
+
+    function renderTtlView(gs, isHostController) {
+      const ttl = gs.ttl;
+      if (!ttl) return;
+
+      const setupPhase = document.getElementById('ttlSetupPhase');
+      const guessPhase = document.getElementById('ttlGuessPhase');
+
+      if (ttl.phase === 'setup') {
+        setupPhase.classList.remove('hidden');
+        guessPhase.classList.add('hidden');
+
+        const doneCount = Object.keys(ttl.submissions).length;
+        document.getElementById('ttlReadyCountLabel').textContent = `${doneCount} / ${gs.players.length} kész`;
+
+        const statusRow = document.getElementById('ttlPlayersStatusRow');
+        statusRow.innerHTML = '';
+        gs.players.forEach(p => {
+          const ready = Boolean(ttl.submissions[p.id]);
+          const badge = document.createElement('span');
+          badge.className = `px-2.5 py-1 rounded-xl text-xs font-bold border ${
+            ready
+              ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+              : 'bg-pine-800 border-slate-700 text-slate-300'
+          }`;
+          badge.textContent = `${p.avatar} ${p.name}: ${ready ? 'Kész ✅' : 'Még írja ✍️'}`;
+          statusRow.appendChild(badge);
+        });
+
+        let writer = null;
+        if (app.mode === 'passplay') {
+          writer = gs.players[app.ppTurnIndex] || null;
+          if (writer) {
+            document.getElementById('ttlPassPlayWriterBanner').classList.remove('hidden');
+            document.getElementById('ttlPassPlayWriterName').textContent = `${writer.avatar} ${writer.name} következik`;
+          }
+        } else {
+          document.getElementById('ttlPassPlayWriterBanner').classList.add('hidden');
+          writer = gs.players.find(p => p.id === app.myId) || null;
+        }
+
+        const alreadySubmitted = writer ? Boolean(ttl.submissions[writer.id]) : true;
+        document.getElementById('ttlStatementsForm').classList.toggle('hidden', !writer || alreadySubmitted);
+        document.getElementById('ttlSubmittedWaitBox').classList.toggle('hidden', !writer || !alreadySubmitted);
+        document.getElementById('ttlHostForceStartWrap').classList.toggle('hidden', !(isHostController && doneCount > 0));
+      } else {
+        // Guessing vagy Revealed fázis
+        setupPhase.classList.add('hidden');
+        guessPhase.classList.remove('hidden');
+
+        const turn = ttl.turns[ttl.turnIndex];
+        const author = gs.players.find(p => p.id === turn.authorId) || { name: 'Játékos', avatar: '🎅' };
+
+        document.getElementById('ttlTurnCounterPill').textContent = `${ttl.turnIndex + 1} / ${ttl.turns.length} játékos`;
+        document.getElementById('ttlSubjectAvatar').textContent = author.avatar;
+        document.getElementById('ttlSubjectName').textContent = author.name;
+
+        let guesser = null;
+        if (app.mode === 'passplay') {
+          const eligible = gs.players.filter(p => p.id !== turn.authorId);
+          guesser = eligible[app.ppTurnIndex] || null;
+          if (guesser && ttl.phase === 'guessing') {
+            document.getElementById('ttlPassPlayGuesserBanner').classList.remove('hidden');
+            document.getElementById('ttlPassPlayGuesserName').textContent = `${guesser.avatar} ${guesser.name} tippel`;
+          } else {
+            document.getElementById('ttlPassPlayGuesserBanner').classList.add('hidden');
+          }
+        } else {
+          document.getElementById('ttlPassPlayGuesserBanner').classList.add('hidden');
+          guesser = gs.players.find(p => p.id === app.myId) || null;
+        }
+
+        const isAuthorSelf = guesser && guesser.id === turn.authorId;
+        const myGuess = guesser ? ttl.guesses[guesser.id] : undefined;
+
+        document.getElementById('ttlOwnTurnNotice').classList.toggle('hidden', !(isAuthorSelf && ttl.phase === 'guessing'));
+
+        const cardsList = document.getElementById('ttlCardsList');
+        cardsList.innerHTML = '';
+
+        turn.statements.forEach((stmt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          let styleClass = 'bg-pine-950/85 border-slate-700 hover:border-amber-400 text-white';
+          let tagHtml = '';
+
+          if (ttl.phase === 'revealed') {
+            if (idx === turn.lieIndex) {
+              styleClass = 'bg-red-950/80 border-red-500 text-red-100';
+              tagHtml = '<span class="px-2.5 py-0.5 rounded-lg bg-red-500 text-white text-[11px] font-black">🤥 EZ A HAZUGSÁG!</span>';
+            } else {
+              styleClass = 'bg-emerald-950/75 border-emerald-500/70 text-emerald-100';
+              tagHtml = '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✅ IGAZ</span>';
+            }
+          } else if (myGuess === idx) {
+            styleClass = 'bg-amber-500/25 border-amber-400 text-amber-100';
+            tagHtml = '<span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black">A te tipped</span>';
+          }
+
+          btn.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${styleClass}`;
+          btn.innerHTML = `
+            <span class="text-sm sm:text-base font-semibold">${idx + 1}. ${escapeHtml(stmt)}</span>
+            ${tagHtml}
+          `;
+
+          if (ttl.phase === 'guessing' && guesser && !isAuthorSelf && myGuess === undefined) {
+            btn.addEventListener('click', () => {
+              SoundFX.tap();
+              if (app.mode === 'passplay') {
+                app.ppTurnIndex += 1;
+              }
+              dispatchAction({
+                type: 'TTL_GUESS',
+                guesserId: guesser.id,
+                chosenIndex: idx
+              });
+            });
+          } else {
+            btn.disabled = true;
+          }
+
+          cardsList.appendChild(btn);
+        });
+
+        const revealBox = document.getElementById('ttlRevealSummaryBox');
+        const forceRevealTurn = document.getElementById('ttlForceRevealTurnWrap');
+
+        if (ttl.phase === 'revealed') {
+          revealBox.classList.remove('hidden');
+          forceRevealTurn.classList.add('hidden');
+
+          const totalGuessers = Object.keys(ttl.guesses).length;
+          const fooledCount = Object.values(ttl.guesses).filter(g => g !== turn.lieIndex).length;
+          document.getElementById('ttlRevealHeadline').textContent =
+            fooledCount > 0
+              ? `${author.name} ${fooledCount} játékost vert át! (+${fooledCount * 50} pont)`
+              : `${author.name} azonnal lebukott!`;
+          document.getElementById('ttlRevealSubtext').textContent =
+            `Összesen ${totalGuessers} tipp érkezett ebben a körben.`;
+
+          const miniBoard = document.getElementById('ttlMiniScoreboard');
+          miniBoard.innerHTML = '';
+          [...gs.players]
+            .sort((a, b) => (ttl.scores[b.id] || 0) - (ttl.scores[a.id] || 0))
+            .forEach(p => {
+              const cell = document.createElement('div');
+              cell.className = 'p-2.5 rounded-xl bg-pine-950/90 border border-slate-800 flex items-center justify-between text-xs font-bold';
+              cell.innerHTML = `<span>${p.avatar} ${escapeHtml(p.name)}</span><span class="text-amber-300">${ttl.scores[p.id] || 0} pt</span>`;
+              miniBoard.appendChild(cell);
+            });
+
+          const isLastTurn = ttl.turnIndex >= ttl.turns.length - 1;
+          document.getElementById('ttlNextTurnBtn').textContent = isLastTurn
+            ? '🏆 Végső Eredményhirdetés →'
+            : 'Következő játékos →';
+          document.getElementById('ttlNextTurnHostWrap').classList.toggle('hidden', !isHostController);
+          document.getElementById('ttlGuestNextWait').classList.toggle('hidden', isHostController);
+        } else {
+          revealBox.classList.add('hidden');
+          forceRevealTurn.classList.toggle('hidden', !isHostController);
+        }
+      }
+    }
+
+    function renderQuizQuestionList() {
+      const list = document.getElementById('quizQuestionList');
+      const counter = document.getElementById('quizQuestionCounter');
+      list.innerHTML = '';
+      app.quizQuestions.forEach((question, index) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-xl bg-sky-950/50 border border-sky-500/20';
+        row.innerHTML = `
+          <span class="text-xs text-slate-200"><b class="text-sky-300">${index + 1}.</b> ${escapeHtml(question.text)}</span>
+          <button type="button" class="shrink-0 px-2 py-1 rounded-lg bg-red-500/15 text-red-200 text-[11px] font-bold" aria-label="Kérdés törlése">Törlés</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          app.quizQuestions.splice(index, 1);
+          saveQuizQuestions();
+          renderQuizQuestionList();
+        });
+        list.appendChild(row);
+      });
+      counter.textContent = app.quizQuestions.length
+        ? `${app.quizQuestions.length} kvízkérdés előkészítve.`
+        : 'Még nincs kérdés.';
+    }
+
+    function renderQuizView(gs, isHostController) {
+      const quiz = gs.quiz;
+      if (!quiz) return;
+      const question = quiz.questions[quiz.roundIndex];
+      const answerCount = Object.keys(quiz.answers).length;
+      document.getElementById('quizRoundPill').textContent = `${quiz.roundIndex + 1} / ${quiz.questions.length} kérdés`;
+      document.getElementById('quizAnswerCounterPill').textContent = `${answerCount} / ${gs.players.length} válasz`;
+      document.getElementById('quizQuestionText').textContent = question.text;
+
+      const answerBox = document.getElementById('quizAnswerBox');
+      const resultsBox = document.getElementById('quizResultsBox');
+      if (quiz.phase === 'question') {
+        answerBox.classList.remove('hidden');
+        resultsBox.classList.add('hidden');
+
+        let activePlayer = null;
+        if (app.mode === 'passplay') {
+          activePlayer = gs.players[app.ppTurnIndex] || null;
+          document.getElementById('quizPassPlayBanner').classList.toggle('hidden', !activePlayer);
+          if (activePlayer) {
+            document.getElementById('quizPassPlayPlayerName').textContent = `${activePlayer.avatar} ${activePlayer.name} válaszol`;
+          }
+        } else {
+          document.getElementById('quizPassPlayBanner').classList.add('hidden');
+          activePlayer = gs.players.find(player => player.id === app.myId) || null;
+        }
+
+        const hasAnswered = activePlayer ? quiz.answers[activePlayer.id] !== undefined : true;
+        const optionsGrid = document.getElementById('quizOptionsGrid');
+        const waitMsg = document.getElementById('quizWaitingMsg');
+        optionsGrid.innerHTML = '';
+        optionsGrid.classList.toggle('hidden', !activePlayer || hasAnswered);
+        waitMsg.classList.toggle('hidden', Boolean(activePlayer && !hasAnswered));
+        if (activePlayer && !hasAnswered) {
+          question.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'p-4 rounded-2xl bg-pine-950/85 hover:bg-sky-950 border-2 border-sky-500/30 hover:border-sky-300 text-left text-sm sm:text-base font-bold text-white transition active:scale-[0.98]';
+            button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+            button.addEventListener('click', () => {
+              SoundFX.tap();
+              if (app.mode === 'passplay') app.ppTurnIndex += 1;
+              dispatchAction({ type: 'QUIZ_ANSWER', playerId: activePlayer.id, answerIndex: index });
+            });
+            optionsGrid.appendChild(button);
+          });
+        }
+        document.getElementById('quizWaitingProgressText').textContent = activePlayer
+          ? `${answerCount} / ${gs.players.length} válasz érkezett be eddig...`
+          : `Kivetítő mód – ${answerCount} / ${gs.players.length} válasz érkezett be`;
+        document.getElementById('quizForceRevealWrap').classList.toggle('hidden', !(isHostController && answerCount > 0));
+      } else {
+        answerBox.classList.add('hidden');
+        resultsBox.classList.remove('hidden');
+        const correctIndex = question.correctIndex;
+        document.getElementById('quizCorrectAnswerText').textContent =
+          `${String.fromCharCode(65 + correctIndex)}. ${question.options[correctIndex]}`;
+
+        const counts = question.options.map((_, index) =>
+          Object.values(quiz.answers).filter(answerIndex => answerIndex === index).length
+        );
+        const resultsList = document.getElementById('quizResultsList');
+        resultsList.innerHTML = '';
+        question.options.forEach((option, index) => {
+          const row = document.createElement('div');
+          const isCorrect = index === correctIndex;
+          row.className = `p-3 rounded-xl border text-xs sm:text-sm font-bold ${
+            isCorrect ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-100' : 'bg-pine-950/75 border-slate-700 text-slate-300'
+          }`;
+          row.textContent = `${isCorrect ? '✅ ' : ''}${String.fromCharCode(65 + index)}. ${option} — ${counts[index]} szavazat`;
+          resultsList.appendChild(row);
+        });
+
+        const scoreBoard = document.getElementById('quizMiniScoreboard');
+        scoreBoard.innerHTML = '';
+        [...gs.players]
+          .sort((a, b) => (quiz.scores[b.id] || 0) - (quiz.scores[a.id] || 0))
+          .forEach(player => {
+            const cell = document.createElement('div');
+            cell.className = 'p-2.5 rounded-xl bg-pine-950/90 border border-slate-800 flex items-center justify-between text-xs font-bold';
+            cell.innerHTML = `<span>${player.avatar} ${escapeHtml(player.name)}</span><span class="text-sky-300">${quiz.scores[player.id] || 0} pt</span>`;
+            scoreBoard.appendChild(cell);
+          });
+
+        const isLast = quiz.roundIndex >= quiz.questions.length - 1;
+        document.getElementById('quizNextQuestionBtn').textContent = isLast
+          ? '🏆 Eredményhirdetés →'
+          : 'Következő kérdés →';
+        document.getElementById('quizNextBtnWrap').classList.toggle('hidden', !isHostController);
+        document.getElementById('quizGuestNextWait').classList.toggle('hidden', isHostController);
+      }
+    }
+
+    function renderAwardsView(gs, isHostController) {
+      const awards = gs.awards;
+      if (!awards) return;
+
+      document.getElementById('awardsMainTitle').textContent =
+        awards.mode === 'quiz' ? 'A Kvíz Bajnokai' : 'Az Est Díjazottjai';
+      document.getElementById('awardsMainSubtitle').textContent =
+        awards.mode === 'quiz'
+          ? 'Gratulálunk a legjobb tippekhez és a társaság szakértőinek!'
+          : 'Gratulálunk minden túlélőnek és káoszmesternek!';
+
+      const grid = document.getElementById('awardsCardsGrid');
+      grid.innerHTML = '';
+      awards.cards.forEach(card => {
+        const div = document.createElement('div');
+        div.className = 'glass-card rounded-3xl p-5 border-amber-400/45 gold-glow space-y-2 text-center';
+        div.innerHTML = `
+          <div class="text-4xl">${card.icon}</div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300">${escapeHtml(card.awardTitle)}</p>
+          <div class="py-1">
+            <span class="text-3xl">${card.winner.avatar}</span>
+            <h3 class="font-display text-2xl font-black text-white">${escapeHtml(card.winner.name)}</h3>
+          </div>
+          <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">${escapeHtml(card.stat)}</span>
+          <p class="text-xs text-slate-300 pt-1">${escapeHtml(card.desc)}</p>
+        `;
+        grid.appendChild(div);
+      });
+
+      const lb = document.getElementById('awardsFullLeaderboard');
+      lb.innerHTML = '';
+      awards.leaderboard.forEach((row, i) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between px-4 py-2.5 rounded-2xl bg-pine-950/85 border border-slate-800 text-sm font-bold';
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+        item.innerHTML = `
+          <span>${medal} ${row.player.avatar} ${escapeHtml(row.player.name)}</span>
+          <span class="text-amber-300">${row.score} ${row.unit}</span>
+        `;
+        lb.appendChild(item);
+      });
+
+      document.getElementById('backToLobbyBtn').classList.toggle('hidden', !isHostController);
+    }
+
+    // =========================================================================
+    // 7. ESEMÉNYKEZELŐK ÉS INDÍTÁS
+    // =========================================================================
+    function bindAllEvents() {
+      // Hang kapcsoló
+      document.getElementById('muteBtn').addEventListener('click', (e) => {
+        SoundFX.muted = !SoundFX.muted;
+        e.currentTarget.textContent = SoundFX.muted ? '🔇 Néma' : '🔊 Hang';
+        if (!SoundFX.muted) SoundFX.tap();
+      });
+
+      // Kilépés gomb
+      document.getElementById('exitGameBtn').addEventListener('click', () => {
+        cleanupConnections();
+        switchView('viewHome');
+      });
+
+      // Host szoba indítás
+      document.getElementById('createHostRoomBtn').addEventListener('click', startHostSession);
+
+      // Főoldali telefonos csatlakozás
+      document.getElementById('homeJoinRoomBtn').addEventListener('click', () => {
+        joinClientSession(
+          document.getElementById('homeJoinCodeInput').value,
+          document.getElementById('homeJoinNameInput').value
+        );
+      });
+
+      // Dedikált mobil QR belépés
+      document.getElementById('mobileSubmitJoinBtn').addEventListener('click', () => {
+        joinClientSession(
+          document.getElementById('mobileRoomCodeInput').value,
+          document.getElementById('mobilePlayerNameInput').value
+        );
+      });
+
+      document.getElementById('mobileBackHomeBtn').addEventListener('click', () => {
+        switchView('viewHome');
+      });
+
+      // Pass & Play fiók és játékoskezelés
+      document.getElementById('togglePassPlayBtn').addEventListener('click', () => {
+        document.getElementById('passPlaySetupPanel').classList.toggle('hidden');
+      });
+
+      document.getElementById('ppAddPlayerBtn').addEventListener('click', () => {
+        const inp = document.getElementById('ppPlayerNameInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        if (app.ppDraftPlayers.length >= 10) {
+          showToast('Maximum 10 játékos vehető fel!');
+          return;
+        }
+        const used = new Set(app.ppDraftPlayers.map(x => x.avatar));
+        const avatar = AVATARS.find(a => !used.has(a)) || AVATARS[app.ppDraftPlayers.length % AVATARS.length];
+        app.ppDraftPlayers.push({
+          id: 'pp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          name,
+          avatar,
+          isHost: false
+        });
+        inp.value = '';
+        renderPassPlayDraft();
+      });
+
+      document.getElementById('ppPlayerNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('ppAddPlayerBtn').click();
+      });
+
+      document.getElementById('ppStartLobbyBtn').addEventListener('click', startPassPlaySession);
+
+      // Sandbox URL dinamikus QR frissítés
+      document.getElementById('customPublicUrlInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        try {
+          localStorage.setItem(CUSTOM_URL_KEY, val);
+        } catch (_) {}
+        lastQrUrl = '';
+        if (app.roomCode) renderQrCode(app.roomCode);
+      });
+
+      // Teszt mobil nézet megnyitása
+      document.getElementById('openTestMobileBtn').addEventListener('click', () => {
+        const url = getJoinUrl(app.roomCode);
+        window.open(url, '_blank');
+      });
+
+      // Link másolása
+      document.getElementById('copyInviteLinkBtn').addEventListener('click', () => {
+        const url = getJoinUrl(app.roomCode);
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Meghívó link kimásolva a vágólapra! 📋');
+        } catch (_) {
+          showToast(`Szobakód: ${app.roomCode}`);
+        }
+        ta.remove();
+      });
+
+      // Körszám választó
+      document.querySelectorAll('.round-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.selectedRounds = Number(btn.dataset.rounds) || 5;
+          document.querySelectorAll('.round-opt').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'round-opt px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs'
+              : 'round-opt px-3 py-1.5 rounded-xl bg-pine-800 text-slate-200 font-bold text-xs border border-slate-700';
+          });
+        });
+      });
+
+      // Saját kérdés hozzáadása Lobbyban
+      document.getElementById('addCustomPromptBtn').addEventListener('click', () => {
+        const inp = document.getElementById('customPromptInput');
+        const cat = document.getElementById('customPromptCat').value;
+        let text = inp.value.trim();
+        if (!text) return;
+        if (!text.startsWith('...')) {
+          text = '...' + text.charAt(0).toLowerCase() + text.slice(1);
+        }
+        app.customPrompts.push({ text, category: cat });
+        inp.value = '';
+        const counter = document.getElementById('customPromptCounter');
+        counter.classList.remove('hidden');
+        counter.textContent = `✨ ${app.customPrompts.length} saját kérdés hozzáadva!`;
+        showToast('Saját kérdés hozzáadva!');
+      });
+
+      // Kör közbeni kérdés beszúrás
+      document.getElementById('mltMidRoundAddBtn').addEventListener('click', () => {
+        const inp = document.getElementById('mltMidRoundInput');
+        let text = inp.value.trim();
+        if (!text || !app.gameState?.mlt) return;
+        if (!text.startsWith('...')) {
+          text = '...' + text.charAt(0).toLowerCase() + text.slice(1);
+        }
+        const mlt = app.gameState.mlt;
+        mlt.questions.splice(mlt.roundIndex + 1, 0, { text, category: 'party' });
+        inp.value = '';
+        showToast('Új kérdés beszúrva a következő körre! ✨');
+        broadcastState();
+      });
+
+      // Játék indító gombok
+      document.getElementById('startMltGameBtn').addEventListener('click', startMltGame);
+      document.getElementById('startTtlGameBtn').addEventListener('click', startTtlGame);
+      document.getElementById('startQuizGameBtn').addEventListener('click', startQuizGame);
+
+      document.getElementById('addQuizQuestionBtn').addEventListener('click', () => {
+        const questionInput = document.getElementById('quizQuestionInput');
+        const questionText = questionInput.value.trim();
+        const optionInputs = [0, 1, 2, 3].map(index => ({
+          index,
+          text: document.getElementById(`quizOption${index}`).value.trim()
+        }));
+        const options = optionInputs.filter(option => option.text);
+        const selectedCorrectIndex = Number(document.querySelector('input[name="quizCorrect"]:checked')?.value);
+        const correctIndex = options.findIndex(option => option.index === selectedCorrectIndex);
+        const hasOptionGap = optionInputs.some((option, index) =>
+          !option.text && optionInputs.slice(index + 1).some(laterOption => laterOption.text)
+        );
+
+        if (!questionText) {
+          showToast('Írd be a kérdést!');
+          questionInput.focus();
+          return;
+        }
+        if (hasOptionGap) {
+          showToast('A válaszlehetőségeket sorrendben töltsd ki!');
+          return;
+        }
+        if (options.length < 2) {
+          showToast('Legalább két válaszlehetőséget adj meg!');
+          return;
+        }
+        if (correctIndex < 0) {
+          showToast('A helyes válasznak is legyen kitöltve a szövege!');
+          return;
+        }
+
+        app.quizQuestions.push({
+          text: questionText,
+          options: options.map(option => option.text),
+          correctIndex
+        });
+        saveQuizQuestions();
+        questionInput.value = '';
+        optionInputs.forEach(option => {
+          document.getElementById(`quizOption${option.index}`).value = '';
+        });
+        document.querySelector('input[name="quizCorrect"][value="0"]').checked = true;
+        renderQuizQuestionList();
+        showToast('Kvízkérdés hozzáadva! 🧠');
+      });
+
+      // MLT vezérlők
+      document.getElementById('mltForceRevealBtn').addEventListener('click', finalizeMltRound);
+      document.getElementById('mltNextRoundBtn').addEventListener('click', advanceMltRound);
+      document.getElementById('quizForceRevealBtn').addEventListener('click', revealQuizQuestion);
+      document.getElementById('quizNextQuestionBtn').addEventListener('click', advanceQuizQuestion);
+
+      // TTL űrlap beküldése
+      document.getElementById('ttlStatementsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const gs = app.gameState;
+        if (!gs || !gs.ttl) return;
+
+        const s0 = document.getElementById('ttlStmt0').value.trim();
+        const s1 = document.getElementById('ttlStmt1').value.trim();
+        const s2 = document.getElementById('ttlStmt2').value.trim();
+        const lieRadio = document.querySelector('input[name="lieIndex"]:checked');
+        const lieIndex = lieRadio ? Number(lieRadio.value) : 2;
+
+        if (!s0 || !s1 || !s2) {
+          showToast('Töltsd ki mindhárom állítást!');
+          return;
+        }
+
+        let writerId = app.myId;
+        if (app.mode === 'passplay') {
+          const writer = gs.players[app.ppTurnIndex];
+          if (!writer) return;
+          writerId = writer.id;
+          app.ppTurnIndex += 1;
+        }
+
+        document.getElementById('ttlStmt0').value = '';
+        document.getElementById('ttlStmt1').value = '';
+        document.getElementById('ttlStmt2').value = '';
+
+        SoundFX.tap();
+        dispatchAction({
+          type: 'TTL_SUBMIT',
+          playerId: writerId,
+          entry: { statements: [s0, s1, s2], lieIndex }
+        });
+      });
+
+      document.getElementById('ttlForceStartGuessingBtn').addEventListener('click', beginTtlGuessing);
+      document.getElementById('ttlForceRevealTurnBtn').addEventListener('click', revealTtlTurn);
+      document.getElementById('ttlNextTurnBtn').addEventListener('click', advanceTtlTurn);
+
+      // Díjátadó gombok
+      document.getElementById('backToLobbyBtn').addEventListener('click', () => {
+        if (!app.gameState) return;
+        app.gameState.screen = 'lobby';
+        app.gameState.mlt = null;
+        app.gameState.ttl = null;
+        app.gameState.quiz = null;
+        app.gameState.awards = null;
+        broadcastState();
+      });
+
+      document.getElementById('fireConfettiAgainBtn').addEventListener('click', () => {
+        fireHolidayConfetti();
+        SoundFX.reveal();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnowfall();
+      renderAvatarPickers();
+      renderPassPlayDraft();
+      renderQuizQuestionList();
+      bindAllEvents();
+
+      const params = new URLSearchParams(window.location.search);
+      const rawRoom = params.get('room') || '';
+      const cleanCode = rawRoom.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+
+      if (cleanCode.length === 4) {
+        document.getElementById('mobileRoomCodeInput').value = cleanCode;
+        document.getElementById('homeJoinCodeInput').value = cleanCode;
+        switchView('viewMobileJoin');
+        setTimeout(() => document.getElementById('mobilePlayerNameInput')?.focus(), 120);
+      } else {
+        switchView('viewHome');
+      }
+    });
+  </script>
+</body>
+</html>
