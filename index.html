@@ -1036,9 +1036,16 @@
     // 3. ALKALMAZÁS ÁLLAPOT ÉS PEERJS TÖBBJÁTÉKOS MOTOR
     // =========================================================================
     const CUSTOM_URL_KEY = 'kbv_custom_public_url';
-    const DEFAULT_QUIZ = [{"text": "Ki szeret meztelenkedni a legjobban, ha úgy hozza a helyzet?", "options": ["Makec", "Babyke", "Jaksi", "Tamás"], "correctIndex": 2}, {"text": "Ki szeret a legjobban videókat készíteni?", "options": ["Babyke", "Makec", "Tamás", "Katika"], "correctIndex": 1}, {"text": "Milyen extra rövid italt ivott Tamás Olaszországban?", "options": ["Pálinkát", "Krakent", "Gin tonicot"], "correctIndex": 1}, {"text": "Hova vitte be egyszer Babyke Jaksit Jaksi autójával az éjszaka közepén tévedésből?", "options": ["Ferihegyi reptérre", "Lovak közé", "Lőtérre"], "correctIndex": 0}, {"text": "Honnan származik Katika?", "options": ["Újpest", "Kőbánya", "Zugló"], "correctIndex": 1}, {"text": "Mit szeret Mak csinálni az emberekkel egy buli alkalmával?", "options": ["Pogózni", "Táncolni", "Hülye ruhákba öltöztetni"], "correctIndex": 2}, {"text": "Melyik országból indult el a karácsonyfa-állítás hagyománya?", "options": ["Németország", "Svédország", "USA", "Franciaország"], "correctIndex": 0}, {"text": "Hány rénszarvas húzza a Mikulás szánját Rudolf nélkül, a klasszikus dal szerint?", "options": ["6", "8", "9", "12"], "correctIndex": 1}, {"text": "Melyik a hagyományos magyar karácsonyi sütemény, amit dióval vagy mákkal töltenek?", "options": ["Bejgli", "Linzer", "Rétes", "Pozsonyi kifli"], "correctIndex": 0}, {"text": "Melyik nyelven született a Csendes éj (Stille Nacht) című dal?", "options": ["Németül", "Angolul", "Franciául", "Latinul"], "correctIndex": 0}, {"text": "A híres dal szerint mi sül a nyílt tűzön?", "options": ["Gesztenye", "Krumpli", "Kolbász", "Alma"], "correctIndex": 0}, {"text": "Mikor van szenteste?", "options": ["December 24.", "December 25.", "December 26.", "December 31."], "correctIndex": 0}];
+    const DEFAULT_QUIZ = [
+      { "text": "Hova vitte be egyszer Babyke Jaksit Jaksi ladájával az éjszaka közepén, tévedésből?", "options": ["Lovak közé", "Ferihegyi reptérre", "Lőtérre"], "correctIndex": 1 },
+      { "text": "Honnan származik Katika?", "options": ["Zugló", "Kőbánya", "Újpest"], "correctIndex": 1 },
+      { "text": "Mit szeret Mak csinálni az emberekkel egy buli alkalmával?", "options": ["Pogózni", "Táncolni", "Hülye ruhákba öltöztetni őket"], "correctIndex": 2 },
+      { "text": "Ki szeret meztelenkedni a legjobban, ha úgy hozza a helyzet?", "options": ["Tibo", "Jaksi", "Kiko"], "correctIndex": 1 },
+      { "text": "Ki szeret a legjobban videókat készíteni?", "options": ["Zsuzsi", "Makec", "Pető"], "correctIndex": 1 },
+      { "text": "Milyen extra rövid italt ivott Tamás Olaszországban?", "options": ["Gin T", "Pálinkát", "Kraken"], "correctIndex": 2 }
+    ];
 
-    const QUIZ_QUESTIONS_KEY = 'kbv_quiz_questions';
+    const QUIZ_QUESTIONS_KEY = 'kbv_quiz_questions_v2';
     const SESSION_STATE_KEY = 'kbv_saved_session';
 
     function loadSavedQuizQuestions() {
