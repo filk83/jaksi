@@ -1561,6 +1561,10 @@
       const gs = app.gameState;
       const mlt = gs.mlt;
       if (!mlt) return;
+      if (app.mode === 'master' && Object.keys(mlt.votes).length < gs.players.length) {
+        showToast('Minden játékos szavazatát rögzítsd a felfedés előtt!');
+        return;
+      }
 
       const q = mlt.questions[mlt.roundIndex];
       const cat = q.category || 'party';
@@ -1671,6 +1675,10 @@
     function beginTtlGuessing() {
       const gs = app.gameState;
       const ttl = gs.ttl;
+      if (app.mode === 'master' && Object.keys(ttl.submissions).length < gs.players.length) {
+        showToast('Minden játékos állításait rögzítsd a tippelés előtt!');
+        return;
+      }
       const turns = [];
 
       gs.players.forEach(p => {
@@ -1706,6 +1714,11 @@
       const ttl = gs.ttl;
       const turn = ttl.turns[ttl.turnIndex];
       if (!turn) return;
+      const eligibleCount = gs.players.filter(player => player.id !== turn.authorId).length;
+      if (app.mode === 'master' && Object.keys(ttl.guesses).length < eligibleCount) {
+        showToast('Minden játékos tippjét rögzítsd a felfedés előtt!');
+        return;
+      }
 
       let fooledThisTurn = 0;
       Object.entries(ttl.guesses).forEach(([guesserId, chosenIdx]) => {
@@ -1806,8 +1819,13 @@
     }
 
     function revealQuizQuestion() {
-      const quiz = app.gameState?.quiz;
+      const gs = app.gameState;
+      const quiz = gs?.quiz;
       if (!quiz || quiz.phase !== 'question') return;
+      if (app.mode === 'master' && Object.keys(quiz.answers).length < gs.players.length) {
+        showToast('Minden játékos válaszát rögzítsd a felfedés előtt!');
+        return;
+      }
       const question = quiz.questions[quiz.roundIndex];
       Object.entries(quiz.answers).forEach(([playerId, answerIndex]) => {
         if (answerIndex === question.correctIndex) {
@@ -2110,7 +2128,10 @@
               : `Kivetítő mód – ${voteCount} / ${totalPlayers} szavazat érkezett be`;
         }
 
-        document.getElementById('mltForceRevealWrap').classList.toggle('hidden', !(isHostController && (masterMode || voteCount > 0)));
+        document.getElementById('mltForceRevealWrap').classList.toggle(
+          'hidden',
+          !isHostController || (masterMode ? voteCount < totalPlayers : voteCount === 0)
+        );
       } else {
         // Eredmények fázis
         votingBox.classList.add('hidden');
@@ -2207,7 +2228,10 @@
         const alreadySubmitted = writer ? Boolean(ttl.submissions[writer.id]) : true;
         document.getElementById('ttlStatementsForm').classList.toggle('hidden', !writer || alreadySubmitted);
         document.getElementById('ttlSubmittedWaitBox').classList.toggle('hidden', !writer || !alreadySubmitted);
-        document.getElementById('ttlHostForceStartWrap').classList.toggle('hidden', !(isHostController && doneCount > 0));
+        document.getElementById('ttlHostForceStartWrap').classList.toggle(
+          'hidden',
+          !isHostController || (app.mode === 'master' ? doneCount < gs.players.length : doneCount === 0)
+        );
       } else {
         // Guessing vagy Revealed fázis
         setupPhase.classList.add('hidden');
@@ -2325,7 +2349,12 @@
           document.getElementById('ttlGuestNextWait').classList.toggle('hidden', isHostController);
         } else {
           revealBox.classList.add('hidden');
-          forceRevealTurn.classList.toggle('hidden', !isHostController);
+          const eligibleCount = gs.players.filter(player => player.id !== turn.authorId).length;
+          const guessCount = Object.keys(ttl.guesses).length;
+          forceRevealTurn.classList.toggle(
+            'hidden',
+            !isHostController || (app.mode === 'master' ? guessCount < eligibleCount : guessCount === 0)
+          );
         }
       }
     }
@@ -2407,7 +2436,10 @@
         document.getElementById('quizWaitingProgressText').textContent = activePlayer
           ? `${answerCount} / ${gs.players.length} válasz érkezett be eddig...`
           : `Kivetítő mód – ${answerCount} / ${gs.players.length} válasz érkezett be`;
-        document.getElementById('quizForceRevealWrap').classList.toggle('hidden', !(isHostController && answerCount > 0));
+        document.getElementById('quizForceRevealWrap').classList.toggle(
+          'hidden',
+          !isHostController || (app.mode === 'master' ? answerCount < gs.players.length : answerCount === 0)
+        );
       } else {
         answerBox.classList.add('hidden');
         resultsBox.classList.remove('hidden');
