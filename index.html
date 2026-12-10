@@ -226,6 +226,23 @@
         </p>
       </div>
 
+      <div id="resumeGamePanel" class="hidden glass-card rounded-2xl p-4 border-amber-400/40 gold-glow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-extrabold text-white">Van egy félbehagyott játék</p>
+            <p id="resumeGameHint" class="text-xs text-slate-300 mt-1">Folytasd ott, ahol abbahagytad.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="resumeGameBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+              ▶️ Folytatás
+            </button>
+            <button id="discardGameBtn" type="button" class="px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 border border-red-500/30 text-xs font-bold text-red-200 transition">
+              Új játék
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Két fő kártya: TV Host vs Telefonos csatlakozás -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- A) Szoba indítása (TV / Laptop) -->
@@ -1027,6 +1044,7 @@
     const DEFAULT_QUIZ = [{"text": "Ki szeret meztelenkedni a legjobban, ha úgy hozza a helyzet?", "options": ["Makec", "Babyke", "Jaksi", "Tamás"], "correctIndex": 2}, {"text": "Ki szeret a legjobban videókat készíteni?", "options": ["Babyke", "Makec", "Tamás", "Katika"], "correctIndex": 1}, {"text": "Milyen extra rövid italt ivott Tamás Olaszországban?", "options": ["Pálinkát", "Krakent", "Gin tonicot"], "correctIndex": 1}, {"text": "Hova vitte be egyszer Babyke Jaksit Jaksi autójával az éjszaka közepén tévedésből?", "options": ["Ferihegyi reptérre", "Lovak közé", "Lőtérre"], "correctIndex": 0}, {"text": "Honnan származik Katika?", "options": ["Újpest", "Kőbánya", "Zugló"], "correctIndex": 1}, {"text": "Mit szeret Mak csinálni az emberekkel egy buli alkalmával?", "options": ["Pogózni", "Táncolni", "Hülye ruhákba öltöztetni"], "correctIndex": 2}, {"text": "Melyik országból indult el a karácsonyfa-állítás hagyománya?", "options": ["Németország", "Svédország", "USA", "Franciaország"], "correctIndex": 0}, {"text": "Hány rénszarvas húzza a Mikulás szánját Rudolf nélkül, a klasszikus dal szerint?", "options": ["6", "8", "9", "12"], "correctIndex": 1}, {"text": "Melyik a hagyományos magyar karácsonyi sütemény, amit dióval vagy mákkal töltenek?", "options": ["Bejgli", "Linzer", "Rétes", "Pozsonyi kifli"], "correctIndex": 0}, {"text": "Melyik nyelven született a Csendes éj (Stille Nacht) című dal?", "options": ["Németül", "Angolul", "Franciául", "Latinul"], "correctIndex": 0}, {"text": "A híres dal szerint mi sül a nyílt tűzön?", "options": ["Gesztenye", "Krumpli", "Kolbász", "Alma"], "correctIndex": 0}, {"text": "Mikor van szenteste?", "options": ["December 24.", "December 25.", "December 26.", "December 31."], "correctIndex": 0}];
 
     const QUIZ_QUESTIONS_KEY = 'kbv_quiz_questions';
+    const SESSION_STATE_KEY = 'kbv_saved_session';
 
     function loadSavedQuizQuestions() {
       let savedQuestions;
@@ -1063,10 +1081,48 @@
       }
     }
 
+    function saveAppSnapshot() {
+      try {
+        localStorage.setItem(SESSION_STATE_KEY, JSON.stringify({
+          mode: app.mode,
+          roomCode: app.roomCode,
+          myId: app.myId,
+          playerName: app.playerName,
+          selectedAvatar: app.selectedAvatar,
+          selectedRounds: app.selectedRounds,
+          customPrompts: app.customPrompts,
+          ppDraftPlayers: app.ppDraftPlayers,
+          ppTurnIndex: app.ppTurnIndex,
+          gameState: app.gameState
+        }));
+      } catch (error) {
+        console.error('A játékállapot mentése nem sikerült:', error);
+      }
+    }
+
+    function clearAppSnapshot() {
+      try {
+        localStorage.removeItem(SESSION_STATE_KEY);
+      } catch (_) {}
+      const panel = document.getElementById('resumeGamePanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function loadAppSnapshot() {
+      try {
+        const saved = localStorage.getItem(SESSION_STATE_KEY);
+        return saved ? JSON.parse(saved) : null;
+      } catch (error) {
+        console.error('A mentett játékállapot betöltése nem sikerült:', error);
+        return null;
+      }
+    }
+
     const app = {
       mode: 'none', // 'host' | 'client' | 'passplay'
       roomCode: '',
       myId: 'p_' + Math.random().toString(36).slice(2, 9),
+      playerName: '',
       selectedAvatar: AVATARS[0],
       selectedRounds: 5,
       customPrompts: [],
@@ -1159,7 +1215,7 @@
       }
     }
 
-    function cleanupConnections() {
+    function cleanupConnections(preserveState = false) {
       if (app.hostConn) {
         try { app.hostConn.close(); } catch (_) {}
         app.hostConn = null;
@@ -1172,9 +1228,11 @@
         try { app.peer.destroy(); } catch (_) {}
         app.peer = null;
       }
-      app.mode = 'none';
-      app.gameState = null;
-      app.roomCode = '';
+      if (!preserveState) {
+        app.mode = 'none';
+        app.gameState = null;
+        app.roomCode = '';
+      }
     }
 
     // Állapot szétküldése minden csatlakozott telefonnak (Host)
@@ -1198,6 +1256,8 @@
           }
         });
       }
+      saveAppSnapshot();
+      saveAppSnapshot();
       renderApp();
     }
 
@@ -1223,7 +1283,7 @@
         return;
       }
 
-      cleanupConnections();
+      cleanupConnections(true);
       const code = generateRoomCode();
       const hostName = document.getElementById('hostNameInput').value.trim() || 'Házigazda';
       const hostPlays = document.getElementById('hostPlaysCheckbox').checked;
@@ -1305,6 +1365,7 @@
       });
 
       renderQrCode(code);
+      saveAppSnapshot();
       renderApp();
     }
 
@@ -1325,9 +1386,10 @@
         return;
       }
 
-      cleanupConnections();
+      cleanupConnections(true);
       app.mode = 'client';
       app.roomCode = code;
+      app.playerName = name;
       showToast(`Csatlakozás a(z) ${code} szobához...`);
 
       const peer = new Peer();
@@ -1353,6 +1415,7 @@
         conn.on('data', (msg) => {
           if (msg && msg.type === 'STATE_SYNC' && msg.state) {
             app.gameState = msg.state;
+            saveAppSnapshot();
             renderApp();
           }
         });
@@ -1381,7 +1444,7 @@
         showToast('Legalább 2 játékos kell az 1 eszközös módhoz!');
         return;
       }
-      cleanupConnections();
+      cleanupConnections(true);
       app.mode = 'passplay';
       app.roomCode = 'HELYI';
       app.gameState = {
@@ -1393,6 +1456,7 @@
         quiz: null,
         awards: null
       };
+      saveAppSnapshot();
       renderApp();
     }
 
@@ -1862,6 +1926,7 @@
           del.addEventListener('click', () => {
             app.ppDraftPlayers.splice(idx, 1);
             renderPassPlayDraft();
+            saveAppSnapshot();
           });
           chip.appendChild(del);
         }
@@ -2393,6 +2458,82 @@
     // =========================================================================
     // 7. ESEMÉNYKEZELŐK ÉS INDÍTÁS
     // =========================================================================
+    function updateResumePanel() {
+      const saved = loadAppSnapshot();
+      const panel = document.getElementById('resumeGamePanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden', !(saved && saved.gameState));
+      if (saved?.gameState) {
+        const label = document.getElementById('resumeGameHint');
+        if (label) {
+          const modeLabel = saved.mode === 'passplay' ? '1 eszközös játék' : saved.mode === 'host' ? 'házigazda szoba' : 'telefonos csatlakozás';
+          label.textContent = `${modeLabel} – ${saved.gameState.players?.length || 0} játékos – mentett állapot`;
+        }
+      }
+    }
+
+    function restoreAppSnapshot(saved) {
+      app.mode = saved.mode || 'none';
+      app.roomCode = saved.roomCode || '';
+      app.myId = saved.myId || app.myId;
+      app.playerName = saved.playerName || '';
+      app.selectedAvatar = saved.selectedAvatar || AVATARS[0];
+      app.selectedRounds = saved.selectedRounds || 5;
+      app.customPrompts = Array.isArray(saved.customPrompts) ? saved.customPrompts : [];
+      app.ppDraftPlayers = Array.isArray(saved.ppDraftPlayers) ? saved.ppDraftPlayers : app.ppDraftPlayers;
+      app.ppTurnIndex = Number.isInteger(saved.ppTurnIndex) ? saved.ppTurnIndex : 0;
+      app.gameState = saved.gameState || null;
+
+      if (!app.gameState) {
+        switchView('viewHome');
+        return;
+      }
+
+      if (app.mode === 'client' && app.roomCode && app.playerName) {
+        joinClientSession(app.roomCode, app.playerName);
+        return;
+      }
+
+      if (app.mode === 'host' && typeof Peer !== 'undefined' && app.roomCode) {
+        const code = app.roomCode;
+        const peerId = `xmas-party-${code}`;
+        const peer = new Peer(peerId);
+        app.peer = peer;
+        peer.on('open', () => {
+          showToast(`Szoba újrakapcsolva: ${code} 🎄`);
+          renderQrCode(code);
+          renderApp();
+        });
+        peer.on('connection', (conn) => {
+          conn.on('data', (msg) => {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'JOIN_REQUEST') {
+              const p = msg.player;
+              if (!p || !p.id) return;
+              app.clientConns[p.id] = conn;
+              const existingIdx = app.gameState.players.findIndex(x => x.id === p.id);
+              if (existingIdx >= 0) {
+                app.gameState.players[existingIdx] = { ...app.gameState.players[existingIdx], ...p };
+              } else {
+                app.gameState.players.push({
+                  id: p.id,
+                  name: p.name.slice(0, 16),
+                  avatar: p.avatar || '🎅',
+                  isHost: false
+                });
+              }
+              broadcastState();
+            } else if (msg.type === 'CLIENT_ACTION') {
+              processHostAction(msg.action);
+            }
+          });
+        });
+      }
+
+      saveAppSnapshot();
+      renderApp();
+    }
+
     function bindAllEvents() {
       // Hang kapcsoló
       document.getElementById('muteBtn').addEventListener('click', (e) => {
@@ -2403,8 +2544,28 @@
 
       // Kilépés gomb
       document.getElementById('exitGameBtn').addEventListener('click', () => {
-        cleanupConnections();
+        saveAppSnapshot();
+        cleanupConnections(true);
+        app.mode = 'none';
+        app.roomCode = '';
         switchView('viewHome');
+        updateResumePanel();
+      });
+
+      document.getElementById('resumeGameBtn').addEventListener('click', () => {
+        const saved = loadAppSnapshot();
+        if (!saved) return;
+        restoreAppSnapshot(saved);
+        document.getElementById('resumeGamePanel').classList.add('hidden');
+      });
+
+      document.getElementById('discardGameBtn').addEventListener('click', () => {
+        cleanupConnections();
+        clearAppSnapshot();
+        app.customPrompts = [];
+        app.gameState = null;
+        switchView('viewHome');
+        showToast('A mentett játék törölve.');
       });
 
       // Host szoba indítás
@@ -2453,6 +2614,7 @@
         });
         inp.value = '';
         renderPassPlayDraft();
+        saveAppSnapshot();
       });
 
       document.getElementById('ppPlayerNameInput').addEventListener('keydown', (e) => {
@@ -2497,6 +2659,7 @@
       document.querySelectorAll('.round-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           app.selectedRounds = Number(btn.dataset.rounds) || 5;
+          saveAppSnapshot();
           document.querySelectorAll('.round-opt').forEach(b => {
             const active = b === btn;
             b.className = active
@@ -2516,6 +2679,7 @@
           text = '...' + text.charAt(0).toLowerCase() + text.slice(1);
         }
         app.customPrompts.push({ text, category: cat });
+        saveAppSnapshot();
         inp.value = '';
         const counter = document.getElementById('customPromptCounter');
         counter.classList.remove('hidden');
@@ -2660,6 +2824,17 @@
       renderPassPlayDraft();
       renderQuizQuestionList();
       bindAllEvents();
+
+      updateResumePanel();
+      const savedSession = loadAppSnapshot();
+      if (savedSession?.gameState) {
+        const hasHostView = savedSession.mode === 'host' || savedSession.mode === 'passplay';
+        if (!hasHostView) {
+          updateResumePanel();
+        }
+      }
+
+      window.addEventListener('beforeunload', saveAppSnapshot);
 
       const params = new URLSearchParams(window.location.search);
       const rawRoom = params.get('room') || '';
