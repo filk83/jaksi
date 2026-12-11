@@ -894,43 +894,56 @@
     };
 
     // 36 kreatív, vicces magyar kérdés
-    const BUILTIN_PROMPTS = [
-      { text: '...azt írja, hogy „mindjárt ott vagyok”, miközben még a zuhany alatt áll', category: 'chaos' },
-      { text: '...elcsen a hotelszobából egy papucsot és egy törölközőt', category: 'chaos' },
-      { text: '...másfél órával a kezdés után megkérdezi, hogy „ez mikor kezdődik?”', category: 'chaos' },
-      { text: '...előbb a kutyát köszönti, és csak utána az embereket', category: 'chaos' },
-      { text: '...eltéved egy IKEA-ban, pedig térkép van a kezében', category: 'chaos' },
-      { text: '...beállít 30 ébresztőt, és mégis elalszik', category: 'chaos' },
-      { text: '...két különböző cipőben indul el otthonról', category: 'chaos' },
-      { text: '...a főnökének küldi el a bulis mémet', category: 'chaos' },
-      { text: '...vacsora közben is azonnal megnézi a telefonját, ha értesítés jön', category: 'chaos' },
-      { text: '...horrorfilmben elsőként lemegy a pincébe, hogy megnézze a zajt', category: 'chaos' },
-      { text: '...három nap múlva válaszol egy üzenetre, mintha mi sem történt volna', category: 'chaos' },
-      { text: '...feltölt 47 képet ugyanarról a vacsoráról', category: 'party' },
-      { text: '...a saját viccén nevet a legtovább', category: 'party' },
-      { text: '...hangosan beszél a vonaton, mintha mindenki a haverja lenne', category: 'party' },
-      { text: '...hajnalig marad a „még egy utolsó italnál”', category: 'party' },
-      { text: '...elsőként táncolni kezd, még mielőtt elindulna a zene', category: 'party' },
-      { text: '...zenei tanácsot ad a DJ-nek', category: 'party' },
-      { text: '...egy teljesen random ténnyel töri meg a kínos csendet', category: 'party' },
-      { text: '...a saját javára írja át a társasjáték szabályait', category: 'party' },
-      { text: '...a legunalmasabb meetingből is stand-up estet csinál', category: 'party' },
-      { text: '...karaokén énekel, és nem adja át a mikrofont', category: 'party' },
-      { text: '...ugyanazt a történetet harmadszor is elmeséli', category: 'party' },
-      { text: '...ismeretlenekkel úgy beszélget, mintha gyerekkori haverok lennének', category: 'party' },
-      { text: '...azt mondja, hogy „utoljára iszom”, aztán kér még egyet', category: 'party' },
-      { text: '...azt mondja, hogy „tíz perc és megyek”, és fél óra múlva még mindig ott van', category: 'party' },
-      { text: '...túlélne egy zombiapokalipszist szigszalaggal és kávéval', category: 'survivor' },
-      { text: '...ingyen wifit találna egy lakatlan szigeten', category: 'survivor' },
-      { text: '...1%-os telefonaksival is kihúzza még 4 órán át', category: 'survivor' },
-      { text: '...mindig nála van sebtapasz, powerbank és rágó', category: 'survivor' },
-      { text: '...egy hajcsattal bármilyen zárat kinyit', category: 'survivor' },
-      { text: '...ingyen kajáért elmenne egy idegen esküvőre', category: 'survivor' },
-      { text: '...kicsomagolás előtt végigolvassa a teljes használati utasítást', category: 'survivor' },
-      { text: '...öt bőröndöt visz egy hétvégi útra', category: 'survivor' },
-      { text: '...megnyer egy valóságshow-t, mert mindenki szimpatizál vele', category: 'party' },
-      { text: '...azt mondja egy nagy bejelentés előtt, hogy „ezt még ne mondjátok el senkinek”, és fél óra múlva már mindenki tudja', category: 'party' }
-    ];
+    onst BUILTIN_PROMPTS = [
+  // CHAOS
+  { text: '...úgy indul el nyaralni, hogy a bőröndje otthon marad, de a töltőjét háromszor is ellenőrzi', category: 'chaos' },
+  { text: '...felhívja a pizzériát, hogy megkérdezze, hol van a pizzája, amit még meg sem rendelt', category: 'chaos' },
+  { text: '...bemegy egy szobába, elfelejti, miért jött, majd visszamegy, hátha eszébe jut', category: 'chaos' },
+  { text: '...idegen autóba ül be, mert ugyanolyan a színe, és még a sofőrt hibáztatja', category: 'chaos' },
+  { text: '...a Google Maps szerint 2 perc séta, de inkább autóval megy', category: 'chaos' },
+  { text: '...visszainteget valakinek, aki valójában nem is neki integetett', category: 'chaos' },
+  { text: '...a saját telefonját keresi, miközben éppen telefonál rajta', category: 'chaos' },
+  { text: '...elküldi a kínos üzenetet annak, akiről éppen beszélt', category: 'chaos' },
+  { text: '...elkezd integetni a kamerának egy biztonsági felvételen', category: 'chaos' },
+  { text: '...annyira magabiztosan magyarázza az utat, hogy közben mindenki rossz irányba megy', category: 'chaos' },
+  { text: '...a reptéren a beszállás után veszi észre, hogy rossz járatra ült', category: 'chaos' },
+  { text: '...megpróbálja lehalkítani a tévét a telefonnal, de a telefon zseblámpája kapcsol be', category: 'chaos' },
+
+  // PARTY
+  { text: '...hajnali háromkor előadja, hogy ő valójában profi DJ, csak még nem fedezték fel', category: 'party' },
+  { text: '...egy idegen esküvőn úgy bulizik, mintha ő lenne a vőlegény', category: 'party' },
+  { text: '...öt perc ismeretség után már közös vállalkozást tervez valakivel', category: 'party' },
+  { text: '...a buli végén mindenkit megölel, és megígéri, hogy holnap felhívja', category: 'party' },
+  { text: '...a karaoke alatt elveszi a mikrofont, és egyáltalán nem érdekli, hogy más következne', category: 'party' },
+  { text: '...egy dal első két hangjából felismeri az előadót, de a saját telefonszámát nem tudja', category: 'party' },
+  { text: '...a táncparketten olyan mozdulatokat mutat be, amikre még az orvosok sem találnak magyarázatot', category: 'party' },
+  { text: '...mindenkit rábeszél egy közös fotóra, aztán ő pislog rajta', category: 'party' },
+  { text: '...egy pohár ital után már életvezetési tanácsokat osztogat mindenkinek', category: 'party' },
+  { text: '...a buli után másnap úgy meséli a történteket, mintha dokumentumfilmet forgattak volna róla', category: 'party' },
+  { text: '...azt állítja, hogy csak egy órára ugrott be, majd ő kapcsolja le a villanyt hajnalban', category: 'party' },
+  { text: '...a DJ-nek üzenetet küld, hogy mikor játssza már le AZT a számot', category: 'party' },
+
+  // SURVIVOR
+  { text: '...egy lakatlan szigeten három nap alatt büfét, parkolót és törzsvásárlói programot nyitna', category: 'survivor' },
+  { text: '...zombiapokalipszis esetén is először a kávéfőzőt mentené', category: 'survivor' },
+  { text: '...egy kanállal, két gumival és egy fél kiflivel megjavítana egy autót', category: 'survivor' },
+  { text: '...egy hétig túlélne egy erdőben, de a harmadik nap után már éttermet keresne', category: 'survivor' },
+  { text: '...egy áramszünet alatt powerbankot próbálna tölteni egy másik powerbankról', category: 'survivor' },
+  { text: '...egy idegen országban nyelvtudás nélkül is úgy alkudozna, mintha ott született volna', category: 'survivor' },
+  { text: '...egy szál gyufával, egy konzervvel és hatalmas önbizalommal indulna expedícióra', category: 'survivor' },
+  { text: '...a világvégén is találna valakit, akinek tartozik egy húszassal', category: 'survivor' },
+  { text: '...egy IKEA-szekrény összeszerelése közben rájönne, hogy a lakásban nincs is fal', category: 'survivor' },
+  { text: '...egy hétig bírná telefon nélkül, de már két óra után idegenektől kérne hotspotot', category: 'survivor' },
+  { text: '...egy túlélőműsorban az első napon kiesne, mert eltéveszti a tábortüzet a büfével', category: 'survivor' },
+  { text: '...a világ összes problémájára azt mondaná: „Van nálam egy kis szigetelőszalag!”', category: 'survivor' },
+
+  // EXTRA PARTY
+  { text: '...egy komoly társasági beszélgetés közepén megkérdezi, hogy ki fingott', category: 'party' },
+  { text: '...egy titkot úgy őriz meg, hogy közben mindenkinek elmondja, csak azt kéri, ne adják tovább', category: 'party' },
+  { text: '...a saját születésnapján is ő kérdezi meg, hogy ki fizeti a tortát', category: 'party' },
+  { text: '...egy vita közben rákeres a Google-ben, hogy neki van-e igaza', category: 'party' },
+  { text: '...minden társaságban talál valakit, akivel öt perc alatt összeveszik, majd legjobb barátok lesznek', category: 'party' }
+];
 
     // =========================================================================
     // 2. WEB AUDIO API HANGHATÁSOK & KONFETTI & HÓESÉS
